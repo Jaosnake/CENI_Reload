@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using RoR2;
 using SimpleJSON;
 using IOPath = System.IO.Path;
@@ -40,7 +41,7 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_UI_LABEL_WAVE"] = "Simulacrum Wave",
             ["CENIRELOAD_UI_LABEL_TIME"] = "Run Time",
             ["CENIRELOAD_UI_LABEL_DIFFICULTY"] = "Difficulty",
-            ["CENIRELOAD_UI_LABEL_GOLD"] = "Gold / Void Coins",
+            ["CENIRELOAD_UI_LABEL_VOID_COINS"] = "Void Coins",
             ["CENIRELOAD_UI_LABEL_ITEMS"] = "Items / Allies",
             ["CENIRELOAD_UI_LABEL_SAVED_AT"] = "Saved At",
             ["CENIRELOAD_UI_MOD_MISMATCH"] = "Warning: Mod list changed since this checkpoint was saved.",
@@ -92,7 +93,7 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_UI_LABEL_WAVE"] = "Onda do Simulacrum",
             ["CENIRELOAD_UI_LABEL_TIME"] = "Tempo",
             ["CENIRELOAD_UI_LABEL_DIFFICULTY"] = "Dificuldade",
-            ["CENIRELOAD_UI_LABEL_GOLD"] = "Ouro / Moedas do Vazio",
+            ["CENIRELOAD_UI_LABEL_VOID_COINS"] = "Moedas do Vazio",
             ["CENIRELOAD_UI_LABEL_ITEMS"] = "Itens / Aliados",
             ["CENIRELOAD_UI_LABEL_SAVED_AT"] = "Salvo em",
             ["CENIRELOAD_UI_MOD_MISMATCH"] = "Aviso: A lista de mods mudou desde que este checkpoint foi salvo.",
@@ -116,8 +117,43 @@ namespace Jaosnake.CeniReload.Localization
         private static readonly Dictionary<string, Dictionary<string, string>> ExternalOverrides =
             new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
 
+        // Declared before BuiltInLocales: static initializers run in this order.
+        private static readonly List<string> BuiltInLoadFailures = new List<string>();
+        private static readonly Dictionary<string, Dictionary<string, string>> BuiltInLocales = LoadBuiltInLocales();
+
+        private static Dictionary<string, Dictionary<string, string>> LoadBuiltInLocales()
+        {
+            var locales = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            Assembly assembly = typeof(CeniReloadStrings).Assembly;
+            foreach (string resourceName in assembly.GetManifestResourceNames())
+            {
+                const string marker = ".Localization.Locales.";
+                if (!resourceName.Contains(marker, StringComparison.OrdinalIgnoreCase) || !resourceName.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) continue;
+                string lang = resourceName.Substring(resourceName.IndexOf(marker, StringComparison.OrdinalIgnoreCase) + marker.Length);
+                lang = lang.Substring(0, lang.Length - 5).Replace('_', '-');
+                try
+                {
+                    using (Stream stream = assembly.GetManifestResourceStream(resourceName))
+                    using (var reader = new StreamReader(stream))
+                    {
+                        JSONNode root = JSON.Parse(reader.ReadToEnd());
+                        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                        foreach (string token in root.Keys) map[token] = root[token].Value;
+                        if (map.Count > 0) locales[lang] = map;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Built-in localization must never block the Vault. English remains the fallback.
+                    BuiltInLoadFailures.Add($"Failed to load built-in language '{lang}': {ex.Message}");
+                }
+            }
+            return locales;
+        }
+
         public static void LoadExternalOverrides(string pluginDirectory)
         {
+            foreach (string failure in BuiltInLoadFailures) CeniReloadPlugin.Log?.LogWarning(failure);
             ExternalOverrides.Clear();
             if (string.IsNullOrEmpty(pluginDirectory)) return;
 
@@ -166,6 +202,11 @@ namespace Jaosnake.CeniReload.Localization
             if (ExternalOverrides.TryGetValue(currentLang, out var extMap) && extMap.TryGetValue(key, out string extVal))
             {
                 return extVal;
+            }
+
+            if (BuiltInLocales.TryGetValue(currentLang, out var builtIn) && builtIn.TryGetValue(key, out string builtInValue))
+            {
+                return builtInValue;
             }
 
             if (currentLang.StartsWith("pt", StringComparison.OrdinalIgnoreCase) && ExtraPortuguese.TryGetValue(key, out string extraPt)) return extraPt;

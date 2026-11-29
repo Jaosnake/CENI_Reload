@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- The Vault now speaks every base game language, adding German, Spanish (Latin America and Spain), French, Italian, Japanese, Korean, Russian, Turkish and Simplified Chinese.
+- Loading a checkpoint starts the stage with no gold, like any new stage; Void Coins are still restored. Skills temporarily locked or replaced by items no longer raise warnings.
+- Vault fixes: every survivor with a save is reachable from the filter, updating CENI RELOAD no longer reports a mod list change, and the right-side buttons are no longer cramped.
+
 ## 1.0.2
 
 - Browse and recover the previous checkpoint backup, check missing content before loading, and inspect a report of restored or skipped data.

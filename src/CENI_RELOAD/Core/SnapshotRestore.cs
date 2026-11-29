@@ -12,7 +12,7 @@ using UnityEngine.Networking;
 
 namespace Jaosnake.CeniReload.Core
 {
-    public static class SnapshotRestore
+    public static partial class SnapshotRestore
     {
         private static readonly FieldInfo SimulacrumPatternIdxField = AccessTools.Field(typeof(InfiniteTowerRun), "enemyItemPatternIndex");
         private static readonly FieldInfo SimulacrumEnemyInvField = AccessTools.Field(typeof(InfiniteTowerRun), "enemyInventory");
@@ -24,43 +24,10 @@ namespace Jaosnake.CeniReload.Core
         public static bool IsRestoringRun => PendingSnapshot != null;
         public static CheckpointSnapshot ActiveSnapshot { get; private set; }
         public static bool CanRestorePlayers => PendingSnapshot != null || ActiveSnapshot != null;
-        public static bool WaitingForLobby { get; private set; }
         public static RestoreOutcome LastOutcome { get; private set; }
         private static RestoreOutcome _outcome;
         private static bool _restoringStageStarted;
         public static void MarkRestoreStageStarted() { _restoringStageStarted = true; }
-        public static bool IsPrepared(CheckpointSnapshot snapshot) => WaitingForLobby && PendingSnapshot != null && snapshot != null &&
-            PendingSnapshot.slotIndex == snapshot.slotIndex && PendingSnapshot.GetStorageBucket() == snapshot.GetStorageBucket();
-        public static void CancelPrepared() { if (WaitingForLobby) ClearPending(); }
-
-        public static CheckpointValidation ValidateCheckpoint(CheckpointSnapshot snapshot)
-        {
-            var result = CheckpointValidation.Inspect(snapshot);
-            if (!result.CanLoad) return result;
-            if (DeserializeRuleBook(snapshot.ruleBookBase64) == null) result.Add("CENIRELOAD_VALIDATE_DATA", "RuleBook", true);
-            foreach (var player in snapshot.players)
-                if (CheckpointValidation.IsRequiredPlayer(snapshot, player) && DeserializeLoadout(player.loadoutBase64) == null)
-                    result.Add("CENIRELOAD_VALIDATE_DATA", "Loadout", true);
-            return result;
-        }
-
-        public static bool BeforeLaunch(PreGameController preGame)
-        {
-            if (PendingSnapshot == null) return true;
-            var result = ValidateCheckpoint(PendingSnapshot);
-            if (!result.CanLoad)
-            {
-                foreach (var issue in result.Issues) Chat.AddMessage("[CENI RELOAD] " + issue);
-                WaitingForLobby = true;
-                return false;
-            }
-            _outcome = new RestoreOutcome();
-            foreach (var issue in result.Issues) _outcome.Details.Add(issue.Key, issue.Detail, issue.Blocking);
-            WaitingForLobby = false;
-            ApplyPreGameSettings(preGame, PendingSnapshot);
-            return true;
-        }
-        public static bool AutoLaunchOnPreGame { get; private set; }
         public static bool StageSceneApplied { get; private set; }
         private static readonly HashSet<CharacterMaster> FreshMasters = new HashSet<CharacterMaster>();
         private static readonly HashSet<CharacterMaster> LateMasters = new HashSet<CharacterMaster>();
@@ -92,151 +59,6 @@ namespace Jaosnake.CeniReload.Core
             StageSceneApplied = true;
             CeniReloadPlugin.Log?.LogInfo($"Overriding initial run stage scene to '{targetScene.baseSceneName}' (Stage {PendingSnapshot.stageClearCount + 1}).");
             return true;
-        }
-
-        public static bool BeginLoadFromLobby(CheckpointSnapshot snapshot)
-        {
-            if (snapshot == null) return false;
-            var check = ValidateCheckpoint(snapshot);
-            if (!check.CanLoad) { CeniReloadPlugin.Log?.LogWarning(check.ToString()); return false; }
-            if (snapshot.isBackupPreview) return false;
-
-            var preGame = PreGameController.instance;
-            if (preGame == null)
-            {
-                CeniReloadPlugin.Log?.LogWarning("Cannot load checkpoint: PreGameController.instance is null.");
-                return false;
-            }
-
-            try
-            {
-                bool alreadyPrepared = IsPrepared(snapshot);
-                ClearPending();
-                PendingSnapshot = snapshot;
-                AutoLaunchOnPreGame = false;
-                StageSceneApplied = false;
-                Participants.Begin(snapshot);
-                _matchedMasters.Clear();
-
-                ApplyPreGameSettings(preGame, snapshot);
-
-                if (snapshot.IsMultiplayer() && !alreadyPrepared)
-                {
-                    WaitingForLobby = true;
-                    Chat.AddMessage("[CENI RELOAD] " + CeniReloadStrings.Get("CENIRELOAD_LOBBY_WAITING"));
-                    return true;
-                }
-                CeniReloadPlugin.Log?.LogInfo($"Launching run from checkpoint Slot {snapshot.slotIndex} ({snapshot.survivorBodyName}, Stage {snapshot.stageClearCount + 1}: {snapshot.stageSceneName})");
-                preGame.StartLaunch();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                CeniReloadPlugin.Log?.LogError($"Failed to launch checkpoint from lobby: {ex}");
-                ClearPending();
-                return false;
-            }
-        }
-
-        public static bool BeginLoadFromMainMenu(CheckpointSnapshot snapshot)
-        {
-            if (snapshot == null) return false;
-            var check = ValidateCheckpoint(snapshot);
-            if (!check.CanLoad) { CeniReloadPlugin.Log?.LogWarning(check.ToString()); return false; }
-            if (snapshot.isBackupPreview) return false;
-
-            if (RoR2.Console.instance == null)
-            {
-                CeniReloadPlugin.Log?.LogWarning("Cannot load checkpoint from main menu: RoR2.Console.instance is null.");
-                ClearPending();
-                return false;
-            }
-
-            try
-            {
-                ClearPending();
-                PendingSnapshot = snapshot;
-                WaitingForLobby = snapshot.IsMultiplayer();
-                AutoLaunchOnPreGame = !WaitingForLobby;
-                StageSceneApplied = false;
-                Participants.Begin(snapshot);
-                _matchedMasters.Clear();
-
-                string gm = "ClassicRun";
-                if (!string.IsNullOrEmpty(snapshot.gameModeName) &&
-                    GameModeCatalog.FindGameModeIndex(snapshot.gameModeName) != GameModeIndex.Invalid)
-                {
-                    gm = snapshot.gameModeName;
-                }
-
-                CeniReloadPlugin.Log?.LogInfo($"Transitioning from main menu to load checkpoint Slot {snapshot.slotIndex} ({snapshot.survivorBodyName}, Mode {gm}, Stage {snapshot.stageClearCount + 1}: {snapshot.stageSceneName})");
-                RoR2.Console.instance.SubmitCmd((NetworkUser)null, $"transition_command \"gamemode {gm}; host {(snapshot.IsMultiplayer() ? 1 : 0)};\"", false);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                CeniReloadPlugin.Log?.LogError($"Failed to launch checkpoint from main menu: {ex}");
-                ClearPending();
-                return false;
-            }
-        }
-
-        public static IEnumerator TryAutoLaunchFromPreGame(PreGameController preGame)
-        {
-            yield return null;
-            yield return null;
-
-            if (PendingSnapshot == null || preGame == null) yield break;
-            float deadline = Time.realtimeSinceStartup + 10f;
-            while (NetworkUser.readOnlyInstancesList.Count == 0 && Time.realtimeSinceStartup < deadline) yield return null;
-            if (PendingSnapshot == null || preGame == null) yield break;
-
-            AutoLaunchOnPreGame = false;
-
-            try
-            {
-                var snapshot = PendingSnapshot;
-                if (!ValidateCheckpoint(snapshot).CanLoad)
-                {
-                    CeniReloadPlugin.Log?.LogWarning("Cannot auto-launch checkpoint: validation failed.");
-                    WaitingForLobby = true;
-                    Chat.AddMessage("[CENI RELOAD] " + ValidateCheckpoint(snapshot));
-                    yield break;
-                }
-                ApplyPreGameSettings(preGame, snapshot);
-                if (WaitingForLobby)
-                {
-                    Chat.AddMessage("[CENI RELOAD] " + CeniReloadStrings.Get("CENIRELOAD_LOBBY_WAITING"));
-                    UI.CeniReloadVaultController.OpenPreparedLobby();
-                    yield break;
-                }
-                CeniReloadPlugin.Log?.LogInfo($"Auto-launching run from PreGame for checkpoint Slot {snapshot.slotIndex} ({snapshot.survivorBodyName}, Stage {snapshot.stageClearCount + 1}: {snapshot.stageSceneName})");
-                preGame.StartLaunch();
-            }
-            catch (Exception ex)
-            {
-                CeniReloadPlugin.Log?.LogError($"Failed to auto-launch checkpoint from PreGame: {ex}");
-                ClearPending();
-            }
-        }
-
-        private static void ApplyPreGameSettings(PreGameController preGame, CheckpointSnapshot snapshot)
-        {
-            if (!string.IsNullOrEmpty(snapshot.gameModeName))
-            {
-                var gmIdx = GameModeCatalog.FindGameModeIndex(snapshot.gameModeName);
-                if (gmIdx != GameModeIndex.Invalid)
-                {
-                    preGame.gameModeIndex = gmIdx;
-                }
-            }
-
-            var restoredRules = DeserializeRuleBook(snapshot.ruleBookBase64);
-            if (restoredRules != null)
-            {
-                var setRuleBookMethod = AccessTools.Method(typeof(PreGameController), "SetRuleBook");
-                setRuleBookMethod?.Invoke(preGame, new object[] { restoredRules });
-            }
         }
 
         public static void ApplyToRunStart(Run run)
@@ -345,7 +167,8 @@ namespace Jaosnake.CeniReload.Core
                     master.SetLoadoutServer(loadout);
                 }
 
-                master.money = playerSnap.money;
+                // Gold never carries into a new stage; a resumed stage starts like any other.
+                master.money = 0;
                 master.voidCoins = playerSnap.voidCoins;
                 master.luck = playerSnap.luck;
 
@@ -425,8 +248,7 @@ namespace Jaosnake.CeniReload.Core
                             }
                         }
 
-                        // Re-apply currency & luck after stage entry so stage transition resets don't zero out saved gold
-                        pcmc.master.money = pSnap.money;
+                        // Re-apply void coins & luck after stage entry. Gold is left to the game.
                         pcmc.master.voidCoins = pSnap.voidCoins;
                         pcmc.master.luck = pSnap.luck;
 

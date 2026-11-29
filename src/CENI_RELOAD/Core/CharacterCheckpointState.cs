@@ -46,8 +46,11 @@ namespace Jaosnake.CeniReload.Core
                 if (state == null || state.componentIndex < 0 || state.componentIndex >= skills.Length)
                 { outcome.Warn("CENIRELOAD_RESULT_SKILL", state?.skillName); continue; }
                 var skill = skills[state.componentIndex];
-                if (skill.skillName != state.skillName || skill.skillDef == null || ((ScriptableObject)skill.skillDef).name != state.definitionName)
+                if (skill.skillName != state.skillName)
                 { outcome.Warn("CENIRELOAD_RESULT_SKILL", state.skillName); continue; }
+                // Items can swap what a slot holds for a while (locks, replacements). The saved
+                // charges belong to the other skill, so leave the slot alone without a warning.
+                if (skill.skillDef == null || ((ScriptableObject)skill.skillDef).name != state.definitionName) continue;
                 skill.stock = Mathf.Clamp(state.stock, 0, skill.maxStock);
                 skill.rechargeStopwatch = Mathf.Max(0f, state.rechargeStopwatch);
             }

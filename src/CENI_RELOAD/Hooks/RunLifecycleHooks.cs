@@ -159,7 +159,7 @@ namespace Jaosnake.CeniReload.Hooks
                 else if (saveResult == SaveSlotResult.AllSlotsLocked)
                 {
                     string bucketDisplay = snapshot.IsMultiplayer()
-                        ? "Multiplayer"
+                        ? CeniReloadStrings.LocalizeGameToken("TITLE_MULTIPLAYER", "Multiplayer")
                         : CeniReloadStrings.LocalizeGameToken(snapshot.survivorDisplayToken, snapshot.survivorBodyName);
                     Chat.AddMessage(CeniReloadStrings.Format("CENIRELOAD_CHAT_ALL_LOCKED", bucketDisplay));
                 }

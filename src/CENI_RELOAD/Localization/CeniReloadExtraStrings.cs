@@ -69,6 +69,7 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_DATA_23"] = "inventory",
             ["CENIRELOAD_DATA_24"] = "selected equipment slot",
             ["CENIRELOAD_DATA_25"] = "selected equipment set",
+            ["CENIRELOAD_UI_TEMP_ITEMS"] = "(+{0} temporary)",
         };
         private static readonly Dictionary<string, string> ExtraPortuguese = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -135,6 +136,7 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_DATA_23"] = "inventário",
             ["CENIRELOAD_DATA_24"] = "espaço de equipamento selecionado",
             ["CENIRELOAD_DATA_25"] = "conjunto de equipamentos selecionado",
+            ["CENIRELOAD_UI_TEMP_ITEMS"] = "(+{0} temporários)",
         };
     }
 }

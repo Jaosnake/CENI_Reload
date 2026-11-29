@@ -207,20 +207,37 @@ namespace Jaosnake.CeniReload.Model
 
         public bool HasModMismatch()
         {
-            if (loadedPlugins == null || loadedPlugins.Count == 0) return false;
             var current = Chainloader.PluginInfos;
             if (current == null) return false;
 
-            if (current.Count != loadedPlugins.Count) return true;
+            var versions = new Dictionary<string, string>();
+            foreach (var kv in current)
+                versions[kv.Key] = kv.Value?.Metadata?.Version?.ToString() ?? "";
+            return PluginListDiffers(loadedPlugins, versions, CeniReloadPlugin.PluginGuid);
+        }
 
-            foreach (var stamp in loadedPlugins)
+        /// <summary>
+        /// Compares the saved plugin list with the running one. <paramref name="ignoredGuid"/>
+        /// (CENI RELOAD itself) is left out on both sides: updating the vault does not change the run.
+        /// </summary>
+        public static bool PluginListDiffers(List<PluginStamp> saved, IDictionary<string, string> current, string ignoredGuid)
+        {
+            if (saved == null || saved.Count == 0 || current == null) return false;
+
+            int compared = 0;
+            foreach (var stamp in saved)
             {
                 if (stamp == null || string.IsNullOrEmpty(stamp.guid)) return true;
-                if (!current.TryGetValue(stamp.guid, out var info)) return true;
-                string ver = info?.Metadata?.Version?.ToString() ?? "";
-                if (!string.Equals(ver, stamp.version, StringComparison.Ordinal)) return true;
+                if (string.Equals(stamp.guid, ignoredGuid, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!current.TryGetValue(stamp.guid, out var version)) return true;
+                if (!string.Equals(version, stamp.version, StringComparison.Ordinal)) return true;
+                compared++;
             }
-            return false;
+
+            int running = 0;
+            foreach (var guid in current.Keys)
+                if (!string.Equals(guid, ignoredGuid, StringComparison.OrdinalIgnoreCase)) running++;
+            return running != compared;
         }
     }
 
