@@ -15,9 +15,6 @@ namespace Jaosnake.CeniReload.UI
 {
     public partial class CeniReloadVaultController
     {
-        private bool _hasCachedDock;
-        private Vector2 _cachedDockSize;
-        private Vector3 _cachedDockLocalPos;
         private Coroutine _alignCoroutine;
 
         private void ScheduleLobbyAlignment()
@@ -27,7 +24,7 @@ namespace Jaosnake.CeniReload.UI
             {
                 StopCoroutine(_alignCoroutine);
             }
-            _alignCoroutine = StartCoroutine(AlignTriggerAboveBackButton());
+            _alignCoroutine = StartCoroutine(SetUpLobbyTrigger());
         }
 
         private Canvas ResolveHostCanvas()
@@ -119,7 +116,7 @@ namespace Jaosnake.CeniReload.UI
                 _triggerLabel.enableWordWrapping = false;
             }
 
-            ApplyFallbackBottomRightDock(_triggerButton.GetComponent<RectTransform>(), hostParent as RectTransform);
+            ApplyBottomLeftDock(_triggerButton.GetComponent<RectTransform>(), hostParent as RectTransform);
 
             var triggerNav = _triggerButton.navigation;
             triggerNav.mode = Navigation.Mode.None;
@@ -326,7 +323,9 @@ namespace Jaosnake.CeniReload.UI
             }
         }
 
-        private void ApplyFallbackBottomRightDock(RectTransform trigRect, RectTransform canvasRect)
+        // Free corner under the character panel, in both keyboard and controller layouts.
+        // Anchored by screen fraction so it keeps its place at any resolution.
+        private void ApplyBottomLeftDock(RectTransform trigRect, RectTransform canvasRect)
         {
             if (trigRect == null) return;
             if (canvasRect != null && trigRect.parent != canvasRect)
@@ -334,38 +333,21 @@ namespace Jaosnake.CeniReload.UI
                 trigRect.SetParent(canvasRect, false);
             }
 
-            trigRect.anchorMin = new Vector2(1f, 0f);
-            trigRect.anchorMax = new Vector2(1f, 0f);
-            trigRect.pivot = new Vector2(1f, 0f);
+            var anchor = new Vector2(0.02f, 0.072f); // y = centre of the Back / Accept footer line
+            trigRect.anchorMin = anchor;
+            trigRect.anchorMax = anchor;
+            trigRect.pivot = new Vector2(0f, 0.5f);
             trigRect.sizeDelta = new Vector2(192f, 40f);
-            trigRect.anchoredPosition = new Vector2(-92f, 88f);
+            trigRect.anchoredPosition = Vector2.zero;
             trigRect.localScale = Vector3.one;
             trigRect.localRotation = Quaternion.identity;
         }
 
-        private void ApplyCachedDock(RectTransform trigRect, RectTransform canvasRect)
-        {
-            if (trigRect == null || canvasRect == null) return;
-            if (trigRect.parent != canvasRect)
-            {
-                trigRect.SetParent(canvasRect, false);
-            }
-
-            trigRect.anchorMin = new Vector2(0.5f, 0.5f);
-            trigRect.anchorMax = new Vector2(0.5f, 0.5f);
-            trigRect.pivot = new Vector2(0.5f, 0f);
-            trigRect.sizeDelta = _cachedDockSize;
-            trigRect.localPosition = _cachedDockLocalPos;
-            trigRect.localScale = Vector3.one;
-            trigRect.localRotation = Quaternion.identity;
-        }
-
-        private IEnumerator AlignTriggerAboveBackButton()
+        private IEnumerator SetUpLobbyTrigger()
         {
             yield return null;
             yield return null;
 
-            _alignCoroutine = null;
             if (_triggerButton == null || _lobby == null || _isMainMenuMode) yield break;
 
             if (_triggerButton.requiredTopLayer == null)
@@ -395,204 +377,13 @@ namespace Jaosnake.CeniReload.UI
                 }
             }
 
-            // In Gamepad mode, RoR2 replaces Back/Voltar with the taller footer prompt bar ((B) Back / (LT)(RT) Change),
-            // so always dock cleanly above the footer divider instead of reusing the lower KBM Back-button Y coordinate.
-            var activeEs = ResolveActiveEventSystem();
-            if (activeEs != null && activeEs.currentInputSource == MPEventSystem.InputSource.Gamepad)
-            {
-                ApplyFallbackBottomRightDock(trigRect, canvasRect);
-                yield break;
-            }
-
-            RectTransform backRect = FindBackButtonRect(rootCanvas.transform, canvasRect);
-            if (backRect != null && backRect.gameObject.activeInHierarchy)
-            {
-                Vector3[] corners = new Vector3[4];
-                backRect.GetWorldCorners(corners);
-                // corners: 0=bottom-left, 1=top-left, 2=top-right, 3=bottom-right
-                Vector3 bl = canvasRect.InverseTransformPoint(corners[0]);
-                Vector3 tl = canvasRect.InverseTransformPoint(corners[1]);
-                Vector3 tr = canvasRect.InverseTransformPoint(corners[2]);
-
-                float width = Mathf.Abs(tr.x - tl.x);
-                float height = Mathf.Abs(tl.y - bl.y);
-                float centerX = (tl.x + tr.x) * 0.5f;
-                float topY = tl.y;
-
-                // Strictly verify the button is laid out in the bottom-right corner (never an un-laid-out inactive prefab center)
-                bool isValidBottomRight = width >= 110f && height >= 26f &&
-                                          centerX >= canvasRect.rect.width * 0.25f &&
-                                          topY <= -canvasRect.rect.height * 0.25f;
-
-                if (isValidBottomRight)
-                {
-                    const float verticalGap = 4f;
-                    Vector2 candidateSize = new Vector2(width, height);
-                    Vector3 candidatePos = new Vector3(centerX, topY + verticalGap, 0f);
-                    Rect candidateLocalRect = new Rect(
-                        candidatePos.x - candidateSize.x * 0.5f,
-                        candidatePos.y,
-                        candidateSize.x,
-                        candidateSize.y
-                    );
-
-                    if (!OverlapsReadyButton(canvasRect, candidateLocalRect))
-                    {
-                        _hasCachedDock = true;
-                        _cachedDockSize = candidateSize;
-                        _cachedDockLocalPos = candidatePos;
-                        ApplyCachedDock(trigRect, canvasRect);
-                        yield break;
-                    }
-                }
-            }
-
-            if (_hasCachedDock)
-            {
-                ApplyCachedDock(trigRect, canvasRect);
-            }
-            else
-            {
-                ApplyFallbackBottomRightDock(trigRect, canvasRect);
-            }
-        }
-
-        private bool OverlapsReadyButton(RectTransform canvasRect, Rect candidateLocalRect)
-        {
-            if (_lobby == null || _lobby.readyButton == null || !_lobby.readyButton.gameObject.activeInHierarchy)
-                return false;
-
-            var readyRect = _lobby.readyButton.GetComponent<RectTransform>();
-            if (readyRect == null) return false;
-
-            Vector3[] corners = new Vector3[4];
-            readyRect.GetWorldCorners(corners);
-            Vector3 bl = canvasRect.InverseTransformPoint(corners[0]);
-            Vector3 tr = canvasRect.InverseTransformPoint(corners[2]);
-
-            float minX = Mathf.Min(bl.x, tr.x);
-            float maxX = Mathf.Max(bl.x, tr.x);
-            float minY = Mathf.Min(bl.y, tr.y);
-            float maxY = Mathf.Max(bl.y, tr.y);
-            if ((maxX - minX) < 10f || (maxY - minY) < 10f) return false;
-
-            Rect readyLocalRect = Rect.MinMaxRect(minX, minY, maxX, maxY);
-            return candidateLocalRect.Overlaps(readyLocalRect);
-        }
-
-        private bool IsDisallowedDockButton(Button btn)
-        {
-            if (btn == null || btn == _triggerButton) return true;
-            if (_lobby != null)
-            {
-                if (_lobby.readyButton != null && btn == _lobby.readyButton) return true;
-                if (_lobby.unreadyButton != null && btn == _lobby.unreadyButton) return true;
-            }
-
-            string name = btn.name ?? string.Empty;
-            if (name.StartsWith("CENIRELOAD_", StringComparison.Ordinal)) return true;
-            if (name.IndexOf("Ready", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-            if (name.IndexOf("Tutorial", StringComparison.OrdinalIgnoreCase) >= 0) return true;
-            return false;
+            ApplyBottomLeftDock(trigRect, canvasRect);
         }
 
         private static string StripRichTextTags(string input)
         {
             if (string.IsNullOrEmpty(input)) return string.Empty;
             return Regex.Replace(input, "<[^>]+>", string.Empty).Trim();
-        }
-
-        private bool IsBackButtonCandidate(Button btn, string localizedBack)
-        {
-            var tmp = btn.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (tmp != null && !string.IsNullOrEmpty(tmp.text))
-            {
-                string txt = StripRichTextTags(tmp.text);
-                if (txt.Equals(localizedBack, StringComparison.OrdinalIgnoreCase) ||
-                    txt.Equals("Voltar", StringComparison.OrdinalIgnoreCase) ||
-                    txt.Equals("Back", StringComparison.OrdinalIgnoreCase) ||
-                    txt.Equals("Cancelar", StringComparison.OrdinalIgnoreCase) ||
-                    txt.Equals("Cancel", StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
-            }
-
-            string btnName = btn.name ?? string.Empty;
-            return btnName.IndexOf("Back", StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        private RectTransform FindBackButtonRect(Transform root, RectTransform canvasRect)
-        {
-            string localizedBack = StripRichTextTags(RoR2.Language.GetString("BACK") ?? "Back");
-            var buttons = root.GetComponentsInChildren<Button>(true);
-
-            RectTransform activeBackMatch = null;
-            RectTransform inactiveBackMatch = null;
-            RectTransform footerFallback = null;
-
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                var btn = buttons[i];
-                if (IsDisallowedDockButton(btn)) continue;
-
-                var rt = btn.GetComponent<RectTransform>();
-                if (rt == null) continue;
-
-                if (IsBackButtonCandidate(btn, localizedBack))
-                {
-                    if (btn.gameObject.activeInHierarchy && rt.rect.width >= 40f && rt.rect.height >= 16f)
-                    {
-                        activeBackMatch = rt;
-                        break;
-                    }
-
-                    if (inactiveBackMatch == null)
-                    {
-                        inactiveBackMatch = rt;
-                    }
-                    continue;
-                }
-
-                // Secondary search inside FooterPanel / BackPanel only for non-Ready/non-Tutorial buttons in bottom-right
-                if (footerFallback == null && IsInsideFooterDock(btn.transform) &&
-                    rt.rect.width >= 40f && rt.rect.height >= 16f &&
-                    IsInBottomRightQuadrant(rt, canvasRect))
-                {
-                    footerFallback = rt;
-                }
-            }
-
-            if (activeBackMatch != null) return activeBackMatch;
-            if (inactiveBackMatch != null) return inactiveBackMatch;
-            return footerFallback;
-        }
-
-        private static bool IsInBottomRightQuadrant(RectTransform rt, RectTransform canvasRect)
-        {
-            if (rt == null || canvasRect == null) return false;
-            Vector3[] corners = new Vector3[4];
-            rt.GetWorldCorners(corners);
-            Vector3 center = canvasRect.InverseTransformPoint((corners[0] + corners[2]) * 0.5f);
-            return center.x >= 0f && center.y <= 0f;
-        }
-
-        private static bool IsInsideFooterDock(Transform t)
-        {
-            Transform cur = t != null ? t.parent : null;
-            int depth = 0;
-            while (cur != null && depth < 5)
-            {
-                string n = cur.name ?? string.Empty;
-                if (n.IndexOf("FooterPanel", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    n.IndexOf("BackPanel", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return true;
-                }
-                cur = cur.parent;
-                depth++;
-            }
-            return false;
         }
     }
 }

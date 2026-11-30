@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Moved the lobby Vault button to the lower-left corner, so it no longer covers the menus when playing with a controller.
+
 ## 1.0.3
 
 - The Vault now has 6 slots per survivor, and 6 for co-op, instead of 5. Your existing saves stay where they are.

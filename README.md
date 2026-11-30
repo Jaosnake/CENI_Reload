@@ -4,7 +4,8 @@
 > **C.E.N.I RELOAD** (**C**hrono-**E**nhanced **N**exus of **I**teration) is a completely original stage checkpoint vault for **Risk of Rain 2**, designed and built **100% from scratch** by **Jaosnake** under the **MIT License**.  
 > Zero third-party mod code • Standalone HarmonyX (`Jaosnake.CeniReload`) • Single dependency (`BepInExPack`) • Custom `.cenireload.json` format • Redesigned two-column Card Vault UI.
 
-> 🆕 **Version 1.0.3 is here! / A versão 1.0.3 chegou!**
+> 🆕 **Version 1.0.4 is here! / A versão 1.0.4 chegou!**
+> 🎮 The lobby Vault button moved to the lower left / O botão do Cofre foi para o canto inferior esquerdo
 > 📕 Checkpoints keep Karma and the N'tormat / Os checkpoints guardam o Karma e o N'tormat
 > 🗂️ 6 slots per survivor and 6 for co-op / 6 slots por sobrevivente e 6 para co-op
 > ✨ Every base game language · 🔎 Filter by any saved survivor · 💰 Stages resume with no gold · ↔️ Clearer Inspector actions
