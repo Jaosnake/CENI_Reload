@@ -22,7 +22,7 @@ namespace Jaosnake.CeniReload.Storage
 
     public static class VaultRepository
     {
-        public const int MaxSlotsPerSurvivor = 5;
+        public const int MaxSlotsPerSurvivor = 6;
         public const int NoAvailableSlot = -1;
         public const string MultiplayerBucket = "Multiplayer";
         private const string FileExtension = ".cenireload.json";

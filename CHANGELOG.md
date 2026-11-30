@@ -2,6 +2,9 @@
 
 ## 1.0.3
 
+- The Vault now has 6 slots per survivor, and 6 for co-op, instead of 5. Your existing saves stay where they are.
+- Checkpoints now keep your Karma and your key item (the N'tormat), including the order of its pages. Saves made with older versions do not have this data.
+- Fixed the main menu Load Game button being invisible with menu mods such as CombinedMenu.
 - The Vault now speaks every base game language, adding German, Spanish (Latin America and Spain), French, Italian, Japanese, Korean, Russian, Turkish and Simplified Chinese.
 - Loading a checkpoint starts the stage with no gold, like any new stage; Void Coins are still restored. Skills temporarily locked or replaced by items no longer raise warnings.
 - Vault fixes: every survivor with a save is reachable from the filter, updating CENI RELOAD no longer reports a mod list change, and the right-side buttons are no longer cramped.

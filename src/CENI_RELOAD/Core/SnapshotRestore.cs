@@ -177,6 +177,7 @@ namespace Jaosnake.CeniReload.Core
                     RestoreInventory(master.inventory, playerSnap.items, playerSnap.tempItems, playerSnap.equipments, playerSnap.infusionBonus,
                         (byte)Mathf.Clamp(playerSnap.activeEquipmentSlot, 0, 255),
                         (byte)Mathf.Clamp(playerSnap.activeEquipmentSet, 0, 255), playerOutcome);
+                    HallowedState.RestorePlayer(master.inventory, playerSnap, playerOutcome);
                 }
             }
             catch (Exception ex)
@@ -224,6 +225,7 @@ namespace Jaosnake.CeniReload.Core
                 {
                     Run.instance.SetRunStopwatch(snap.runFixedTime);
                     RestoreExtraModeAndArtifactState(Run.instance, snap);
+                    HallowedState.RestoreKarma(snap, _outcome);
                 }
 
                 var players = PlayerCharacterMasterController.instances;

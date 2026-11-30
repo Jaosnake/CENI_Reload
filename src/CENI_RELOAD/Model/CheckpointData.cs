@@ -40,6 +40,8 @@ namespace Jaosnake.CeniReload.Model
         public int shopPortalCount;
         public string ruleBookBase64;
         public ulong teamExperience;
+        public bool hasKarma;
+        public int karma;
         public List<string> eventFlags = new List<string>();
         public List<RandomSnapshot> randomStates = new List<RandomSnapshot>();
 
@@ -260,6 +262,8 @@ namespace Jaosnake.CeniReload.Model
         public uint voidCoins;
         public float luck;
         public uint infusionBonus;
+        public string keyItemName;
+        public List<string> pageOrder = new List<string>();
         public int activeEquipmentSlot;
         public int activeEquipmentSet;
         public string loadoutBase64;

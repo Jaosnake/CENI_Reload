@@ -202,6 +202,10 @@ namespace Jaosnake.CeniReload.UI
                 }
             }
 
+            // Menu mods may destroy or repurpose the Single Player button, so prefer the
+            // Multiplayer button we sit next to as the template.
+            if (multiplayerBtn != null) templateBtn = multiplayerBtn;
+
             if (templateBtn != null)
             {
                 // Clone native Main Menu button so font, sprite, hover highlight, sound, and layout are 100% identical

@@ -45,7 +45,7 @@ namespace Jaosnake.CeniReload
                 "Storage",
                 "UseCloudStorage",
                 false,
-                "Store the 5-slot Checkpoint Vault in Steam / Epic Games Cloud Storage instead of local BepInEx/config."
+                "Store the 6-slot Checkpoint Vault in Steam / Epic Games Cloud Storage instead of local BepInEx/config."
             );
 
             CloudStorageSubDirectory = Config.Bind(

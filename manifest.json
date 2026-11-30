@@ -1,6 +1,6 @@
 {
   "name": "CENI_RELOAD",
-  "description": "100% written-from-scratch stage checkpoint vault for Risk of Rain 2 with 5 slots per survivor, card-based UI, controller navigation, and localization for every base game language.",
+  "description": "100% written-from-scratch stage checkpoint vault for Risk of Rain 2 with 6 slots per survivor, card-based UI, controller navigation, and localization for every base game language.",
   "version_number": "1.0.3",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2121"

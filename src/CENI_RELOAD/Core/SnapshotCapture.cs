@@ -70,6 +70,7 @@ namespace Jaosnake.CeniReload.Core
             };
 
             StageRandomState.Capture(run, snapshot);
+            HallowedState.CaptureKarma(snapshot);
             snapshot.randomStates = RunRandomState.Capture(run);
 
             if (EventFlagsField?.GetValue(run) is HashSet<string> flags)
@@ -178,6 +179,7 @@ namespace Jaosnake.CeniReload.Core
             if (master.inventory != null)
             {
                 player.infusionBonus = master.inventory.infusionBonus;
+                HallowedState.CapturePlayer(master.inventory, player);
                 player.activeEquipmentSlot = master.inventory.activeEquipmentSlot;
                 player.activeEquipmentSet = (int)master.inventory.GetActiveEquipmentSetInSlot(master.inventory.activeEquipmentSlot);
                 CaptureInventory(master.inventory, player.items, player.tempItems, player.equipments);
