@@ -2,6 +2,7 @@
 
 ## 1.0.4
 
+- Fixed loading a checkpoint upgrading your items a second time when you carry a Benthic Bloom. The loaded stage now starts with the same items you had.
 - Moved the lobby Vault button to the lower-left corner, so it no longer covers the menus when playing with a controller.
 
 ## 1.0.3

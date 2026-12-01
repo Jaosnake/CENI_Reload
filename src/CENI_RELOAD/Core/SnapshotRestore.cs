@@ -34,6 +34,13 @@ namespace Jaosnake.CeniReload.Core
         private static readonly PlayerRestoreSession Participants = new PlayerRestoreSession();
         private static readonly Dictionary<CharacterMaster, PlayerSnapshot> _matchedMasters = new Dictionary<CharacterMaster, PlayerSnapshot>();
 
+        // The checkpoint is captured after the stage began, so a restored inventory already holds this stage's
+        // item upgrades. Players joining later get theirs normally on the next stage.
+        public static bool HasStageEntryInventory(CharacterMaster master)
+        {
+            return PendingSnapshot != null && master != null && _matchedMasters.ContainsKey(master) && !LateMasters.Contains(master);
+        }
+
         public static void ClearPending()
         {
             PendingSnapshot = null;

@@ -5,6 +5,7 @@
 > Zero third-party mod code • Standalone HarmonyX (`Jaosnake.CeniReload`) • Single dependency (`BepInExPack`) • Custom `.cenireload.json` format • Redesigned two-column Card Vault UI.
 
 > 🆕 **Version 1.0.4 is here! / A versão 1.0.4 chegou!**
+> 🍀 Loading no longer repeats the Benthic Bloom upgrades / Carregar não repete mais as melhorias da Flor Bêntica
 > 🎮 The lobby Vault button moved to the lower left / O botão do Cofre foi para o canto inferior esquerdo
 > 📕 Checkpoints keep Karma and the N'tormat / Os checkpoints guardam o Karma e o N'tormat
 > 🗂️ 6 slots per survivor and 6 for co-op / 6 slots por sobrevivente e 6 para co-op

@@ -105,6 +105,14 @@ namespace Jaosnake.CeniReload.Hooks
             return false;
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(CharacterMaster), "TryCloverVoidUpgrades")]
+        private static bool OnCloverVoidUpgradesPrefix(CharacterMaster __instance)
+        {
+            // Benthic Bloom: don't upgrade a second time on the stage loaded from a checkpoint.
+            return !SnapshotRestore.HasStageEntryInventory(__instance);
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(Stage), "Start")]
         private static void OnStageStartPostfix(Stage __instance)
