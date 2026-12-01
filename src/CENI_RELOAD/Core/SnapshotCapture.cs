@@ -48,7 +48,7 @@ namespace Jaosnake.CeniReload.Core
             if (run == null || stage == null) return null;
 
             var sceneDef = SceneCatalog.GetSceneDefForCurrentScene();
-            if (sceneDef == null || sceneDef.sceneType != SceneType.Stage) return null;
+            if (sceneDef == null || (sceneDef.sceneType != SceneType.Stage && !BazaarState.IsBazaar(sceneDef.baseSceneName))) return null;
 
             var snapshot = new CheckpointSnapshot
             {
@@ -64,12 +64,14 @@ namespace Jaosnake.CeniReload.Core
                 seed = run.seed,
                 shopPortalCount = run.shopPortalCount,
                 ruleBookBase64 = SerializeRuleBook(run.ruleBook),
+                ruleChoices = CheckpointRules.Capture(run.ruleBook),
                 teamExperience = TeamManager.instance != null
                     ? TeamManager.instance.GetTeamExperience(TeamIndex.Player)
                     : 0UL
             };
 
             StageRandomState.Capture(run, snapshot);
+            BazaarState.Capture(run, snapshot);
             HallowedState.CaptureKarma(snapshot);
             snapshot.randomStates = RunRandomState.Capture(run);
 
@@ -150,6 +152,26 @@ namespace Jaosnake.CeniReload.Core
             return snapshot;
         }
 
+        // The content pack that registered the body tells which mod adds the survivor.
+        private static string FindBodyMod(GameObject prefab)
+        {
+            try
+            {
+                foreach (var pack in RoR2.ContentManagement.ContentManager.allLoadedContentPacks)
+                    foreach (var body in pack.bodyPrefabs)
+                    {
+                        if (body != prefab) continue;
+                        string id = pack.identifier ?? string.Empty;
+                        if (id.StartsWith("RoR2.", StringComparison.Ordinal)) return string.Empty;
+                        foreach (var plugin in Chainloader.PluginInfos)
+                            if (string.Equals(plugin.Key, id, StringComparison.OrdinalIgnoreCase)) return plugin.Value.Metadata.Name;
+                        return id;
+                    }
+            }
+            catch (Exception ex) { CeniReloadPlugin.Log?.LogWarning($"Could not tell which mod adds {prefab.name}: {ex.Message}"); }
+            return string.Empty;
+        }
+
         private static PlayerSnapshot CapturePlayer(CharacterMaster master, NetworkUser netUser, int userIndex)
         {
             string bodyName = master.bodyPrefab != null ? master.bodyPrefab.name : string.Empty;
@@ -161,6 +183,7 @@ namespace Jaosnake.CeniReload.Core
                 playerId = BuildPlayerIdentity(netUser),
                 playerName = netUser != null && !string.IsNullOrEmpty(netUser.userName) ? netUser.userName : $"Player {userIndex + 1}",
                 bodyName = bodyName,
+                bodyMod = FindBodyMod(master.bodyPrefab),
                 money = master.money,
                 voidCoins = master.voidCoins,
                 luck = master.luck,

@@ -64,12 +64,15 @@ namespace Jaosnake.CeniReload.UI
             if (_inspectorPortraitFrame != null)
             {
                 _inspectorPortraitFrame.gameObject.SetActive(true);
-                Texture portrait = PortraitCache.GetPortrait(s.survivorBodyName);
+                Texture portrait = missingSurvivor
+                    ? PortraitCache.GetGrayPortrait(s.survivorBodyName)
+                    : PortraitCache.GetPortrait(s.survivorBodyName);
                 UiFactory.UpdatePortraitFrame(
                     _inspectorPortraitFrame,
                     portrait,
                     missingSurvivor ? UiFactory.AccentRed : (isLocked ? UiFactory.AccentAmber : UiFactory.AccentCyan)
                 );
+                UiFactory.SetMissingMark(_inspectorPortraitFrame, missingSurvivor);
                 _inspectorTitle.rectTransform.offsetMin = new Vector2(76f, -62f);
             }
 
@@ -112,10 +115,10 @@ namespace Jaosnake.CeniReload.UI
             {
                 _inspectorModStatus.fontStyle = FontStyles.Bold;
                 _inspectorModStatus.color = UiFactory.AccentRed;
-                _inspectorModStatus.text = CeniReloadStrings.Format(
-                    "CENIRELOAD_UI_MISSING_SURVIVOR_WARN",
-                    s.GetFirstMissingSurvivorName()
-                );
+                string missingBody = s.GetFirstMissingSurvivorName();
+                string missingMod = s.GetMissingSurvivorMod(missingBody);
+                if (string.IsNullOrEmpty(missingMod)) missingMod = CeniReloadStrings.Get("CENIRELOAD_UI_MISSING_SURVIVOR_MOD");
+                _inspectorModStatus.text = CeniReloadStrings.Format("CENIRELOAD_UI_MISSING_SURVIVOR_WARN", CheckpointIssue.Escape(s.GetSurvivorDisplayName(missingBody)), CheckpointIssue.Escape(missingMod));
                 _loadButton.interactable = true;
                 _deleteButton.interactable = !isLocked;
             }
@@ -147,7 +150,9 @@ namespace Jaosnake.CeniReload.UI
             var check = SnapshotRestore.ValidateCheckpoint(s);
             if (!check.CanLoad)
             {
-                _inspectorModStatus.text = CeniReloadStrings.Get("CENIRELOAD_UI_VALIDATION_TITLE") + ": " + check.Issues.Find(i => i.Blocking);
+                var blocking = check.Issues.Find(i => i.Blocking);
+                _inspectorModStatus.text = blocking.IsMissingSurvivor ? blocking.ToString()
+                    : CeniReloadStrings.Get("CENIRELOAD_UI_VALIDATION_TITLE") + ": " + blocking;
                 _inspectorModStatus.color = UiFactory.AccentRed;
                 // Keep the action available to open the full scrollable error report.
             }

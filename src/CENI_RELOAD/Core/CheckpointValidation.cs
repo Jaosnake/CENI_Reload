@@ -11,6 +11,9 @@ namespace Jaosnake.CeniReload.Core
         public string Key;
         public string Detail;
         public bool Blocking;
+        // Set for a missing survivor: the message then names the mod to bring back.
+        public string Mod;
+        public bool IsMissingSurvivor => Key == "CENIRELOAD_VALIDATE_SURVIVOR" && Mod != null;
         private static readonly Dictionary<string, string> DataLabels = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["checkpoint"] = "CENIRELOAD_DATA_0",
@@ -44,6 +47,7 @@ namespace Jaosnake.CeniReload.Core
         {
             string detail = Detail;
             if ((Key == "CENIRELOAD_VALIDATE_DATA" || Key == "CENIRELOAD_RESULT_ERROR") && DataLabels.TryGetValue(detail ?? "", out var label)) detail = CeniReloadStrings.Get(label);
+            if (IsMissingSurvivor) return CeniReloadStrings.Format("CENIRELOAD_UI_MISSING_SURVIVOR_WARN", Escape(detail), Escape(Mod));
             return CeniReloadStrings.Format(Key, Escape(detail));
         }
         internal static string Escape(string value) => (value ?? "").Replace("<", "‹").Replace(">", "›");
@@ -57,19 +61,29 @@ namespace Jaosnake.CeniReload.Core
         {
             if (!Issues.Exists(i => i.Key == key && i.Detail == detail)) Issues.Add(new CheckpointIssue { Key = key, Detail = detail, Blocking = blocking });
         }
+        private void AddMissingSurvivor(CheckpointSnapshot snapshot, string bodyName)
+        {
+            string name = snapshot.GetSurvivorDisplayName(bodyName);
+            string mod = snapshot.GetMissingSurvivorMod(bodyName);
+            if (string.IsNullOrEmpty(mod)) mod = CeniReloadStrings.Get("CENIRELOAD_UI_MISSING_SURVIVOR_MOD");
+            Add("CENIRELOAD_VALIDATE_SURVIVOR", name, true);
+            var issue = Issues.Find(i => i.Key == "CENIRELOAD_VALIDATE_SURVIVOR" && i.Detail == name);
+            issue.Mod = mod;
+        }
         public override string ToString() => string.Join("\n", Issues.ConvertAll(i => "• " + i));
 
         public static CheckpointValidation Inspect(CheckpointSnapshot snapshot)
         {
             var result = InspectStructure(snapshot);
             if (!result.CanLoad) return result;
-            if (SceneCatalog.GetSceneDefFromSceneName(snapshot.stageSceneName) == null) result.Add("CENIRELOAD_VALIDATE_SCENE", snapshot.stageSceneName, true);
+            if (SceneCatalog.GetSceneDefFromSceneName(snapshot.stageSceneName) == null)
+                result.Add("CENIRELOAD_VALIDATE_SCENE", snapshot.stageSceneName, SnapshotRestore.ResolveStageScene(snapshot) == null);
             if (GameModeCatalog.FindGameModeIndex(snapshot.gameModeName) == GameModeIndex.Invalid) result.Add("CENIRELOAD_VALIDATE_MODE", snapshot.gameModeName, true);
             if (!BodyCatalog.availability.available) result.Add("CENIRELOAD_VALIDATE_CATALOG", "", true);
             else foreach (var player in snapshot.players)
             {
                 if (IsRequiredPlayer(snapshot, player) && BodyCatalog.FindBodyPrefab(player.bodyName) == null)
-                    result.Add("CENIRELOAD_VALIDATE_SURVIVOR", player.bodyName, true);
+                    result.AddMissingSurvivor(snapshot, player.bodyName);
             }
             if (snapshot.HasModMismatch()) result.Add("CENIRELOAD_UI_MOD_MISMATCH");
             foreach (var player in snapshot.players)

@@ -41,8 +41,11 @@ namespace Jaosnake.CeniReload.Core
             return PendingSnapshot != null && master != null && _matchedMasters.ContainsKey(master) && !LateMasters.Contains(master);
         }
 
+        private static RuleBook _preparedRules;
+
         public static void ClearPending()
         {
+            _preparedRules = null;
             PendingSnapshot = null;
             ActiveSnapshot = null;
             WaitingForLobby = false;
@@ -56,10 +59,29 @@ namespace Jaosnake.CeniReload.Core
             _matchedMasters.Clear();
         }
 
+        // A stage from a mod that is gone is replaced by a base game stage of the same step.
+        internal static SceneDef ResolveStageScene(CheckpointSnapshot snapshot) => ResolveStageScene(snapshot.stageSceneName, snapshot);
+
+        internal static SceneDef ResolveStageScene(string sceneName, CheckpointSnapshot snapshot)
+        {
+            var saved = string.IsNullOrEmpty(sceneName) ? null : SceneCatalog.GetSceneDefFromSceneName(sceneName);
+            if (saved != null) return saved;
+            int order = snapshot.stageClearCount % 5 + 1;
+            var candidates = new List<SceneDef>();
+            foreach (var scene in SceneCatalog.allStageSceneDefs)
+                if (scene != null && scene.stageOrder == order && scene.validForRandomSelection && !scene.requiredExpansion)
+                    candidates.Add(scene);
+            return candidates.Count == 0 ? null : candidates[(int)(snapshot.seed % (ulong)candidates.Count)];
+        }
+
+        // Saved positions only make sense on the saved stage.
+        private static PlayerSnapshot Adapt(PlayerSnapshot saved, CheckpointSnapshot source) =>
+            SceneCatalog.GetSceneDefFromSceneName(source.stageSceneName) == null ? saved.ForLaterStage() : saved;
+
         public static bool TryOverrideInitialStageScene(Run run)
         {
             if (run == null || PendingSnapshot == null || StageSceneApplied) return false;
-            var targetScene = SceneCatalog.GetSceneDefFromSceneName(PendingSnapshot.stageSceneName);
+            var targetScene = ResolveStageScene(PendingSnapshot);
             if (targetScene == null) return false;
 
             run.nextStageScene = targetScene;
@@ -95,13 +117,13 @@ namespace Jaosnake.CeniReload.Core
                     }
                 }
 
-                var restoredRules = DeserializeRuleBook(snap.ruleBookBase64);
+                var restoredRules = _preparedRules ?? CheckpointRules.Restore(snap);
                 if (restoredRules != null)
                 {
                     run.SetRuleBook(restoredRules);
                 }
 
-                var targetScene = SceneCatalog.GetSceneDefFromSceneName(snap.stageSceneName);
+                var targetScene = ResolveStageScene(snap);
                 if (targetScene != null)
                 {
                     run.nextStageScene = targetScene;
@@ -148,7 +170,7 @@ namespace Jaosnake.CeniReload.Core
                 return;
             }
 
-            if (BodyCatalog.FindBodyPrefab(playerSnap.bodyName) == null || DeserializeLoadout(playerSnap.loadoutBase64) == null)
+            if (BodyCatalog.FindBodyPrefab(playerSnap.bodyName) == null)
             {
                 playerOutcome?.Warn("CENIRELOAD_VALIDATE_SURVIVOR", playerSnap.bodyName);
                 if (lateJoin) { LastOutcome = playerOutcome; playerOutcome.Publish(); }
@@ -173,9 +195,10 @@ namespace Jaosnake.CeniReload.Core
                 {
                     master.SetLoadoutServer(loadout);
                 }
+                else playerOutcome?.Warn("CENIRELOAD_VALIDATE_LOADOUT");
 
-                // Gold never carries into a new stage; a resumed stage starts like any other.
-                master.money = 0;
+                // Gold never carries into a new stage; only a Bazaar checkpoint gives it back.
+                master.money = BazaarState.IsBazaar(snap) && !lateJoin ? playerSnap.money : 0;
                 master.voidCoins = playerSnap.voidCoins;
                 master.luck = playerSnap.luck;
 
@@ -257,9 +280,12 @@ namespace Jaosnake.CeniReload.Core
                             }
                         }
 
-                        // Re-apply void coins & luck after stage entry. Gold is left to the game.
+                        pSnap = Adapt(pSnap, snap);
+
+                        // Re-apply void coins & luck after stage entry. Gold is left to the game, except in the Bazaar.
                         pcmc.master.voidCoins = pSnap.voidCoins;
                         pcmc.master.luck = pSnap.luck;
+                        if (BazaarState.IsBazaar(snap)) BazaarState.RestoreGold(pcmc.networkUser, pcmc.master, pSnap.money);
 
                         if (pcmc.master.GetBody() == null)
                         {
@@ -350,6 +376,10 @@ namespace Jaosnake.CeniReload.Core
             try
             {
                 if (master == null || master.GetBody() == null) { outcome.Warn("CENIRELOAD_RESULT_BODY", player.bodyName); yield break; }
+                player = Adapt(player, source);
+                // A friend who joins late gets the saved gold only while the group is still in that Bazaar.
+                if (BazaarState.IsBazaar(source) && Stage.instance != null && BazaarState.IsBazaar(Stage.instance.sceneDef.baseSceneName))
+                    BazaarState.RestoreGold(user, master, player.money);
                 CharacterCheckpointState.Restore(master.GetBody(), player, outcome);
                 // Late joins always use the current stage's normal spawn, never old coordinates.
                 var minions = player.ForLaterStage().minions;
@@ -654,23 +684,6 @@ namespace Jaosnake.CeniReload.Core
             else outcome?.Warn("CENIRELOAD_RESULT_ERROR", "active equipment slot");
             if (activeSet < inventory.GetEquipmentSetCount()) inventory.SetActiveEquipmentSet(activeSet);
             else outcome?.Warn("CENIRELOAD_RESULT_ERROR", "active equipment set");
-        }
-
-        private static RuleBook DeserializeRuleBook(string base64)
-        {
-            if (string.IsNullOrEmpty(base64)) return null;
-            try
-            {
-                byte[] bytes = Convert.FromBase64String(base64);
-                var reader = new NetworkReader(bytes);
-                var rb = new RuleBook();
-                rb.Deserialize(reader);
-                return rb;
-            }
-            catch
-            {
-                return null;
-            }
         }
 
         private static Loadout DeserializeLoadout(string base64)

@@ -19,10 +19,15 @@ namespace Jaosnake.CeniReload.Core
         {
             var result = CheckpointValidation.Inspect(snapshot);
             if (!result.CanLoad) return result;
-            if (DeserializeRuleBook(snapshot.ruleBookBase64) == null) result.Add("CENIRELOAD_VALIDATE_DATA", "RuleBook", true);
+            if (CheckpointRules.Restore(snapshot, result) == null)
+            {
+                result.Add("CENIRELOAD_VALIDATE_RULES");
+                if (CheckpointRules.FindDifficulty(snapshot.difficultyDisplayToken) == null)
+                    result.Add("CENIRELOAD_VALIDATE_DIFFICULTY", snapshot.difficultyName);
+            }
             foreach (var player in snapshot.players)
                 if (CheckpointValidation.IsRequiredPlayer(snapshot, player) && DeserializeLoadout(player.loadoutBase64) == null)
-                    result.Add("CENIRELOAD_VALIDATE_DATA", "Loadout", true);
+                    result.Add("CENIRELOAD_VALIDATE_LOADOUT");
             return result;
         }
 
@@ -180,12 +185,17 @@ namespace Jaosnake.CeniReload.Core
                 }
             }
 
-            var restoredRules = DeserializeRuleBook(snapshot.ruleBookBase64);
-            if (restoredRules != null)
+            var restoredRules = CheckpointRules.Restore(snapshot, null, preGame.readOnlyRuleBook);
+            if (restoredRules == null)
             {
-                var setRuleBookMethod = AccessTools.Method(typeof(PreGameController), "SetRuleBook");
-                setRuleBookMethod?.Invoke(preGame, new object[] { restoredRules });
+                // Unreadable with the current mods: keep the lobby rules, with the saved difficulty.
+                restoredRules = new RuleBook();
+                restoredRules.Copy(preGame.readOnlyRuleBook);
+                var difficulty = CheckpointRules.FindDifficulty(snapshot.difficultyDisplayToken);
+                if (difficulty != null) restoredRules.ApplyChoice(difficulty);
             }
+            _preparedRules = restoredRules;
+            AccessTools.Method(typeof(PreGameController), "SetRuleBook")?.Invoke(preGame, new object[] { restoredRules });
         }
     }
 }

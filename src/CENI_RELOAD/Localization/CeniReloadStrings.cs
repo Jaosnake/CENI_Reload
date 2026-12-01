@@ -44,7 +44,7 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_UI_LABEL_VOID_COINS"] = "Void Coins",
             ["CENIRELOAD_UI_LABEL_ITEMS"] = "Items / Allies",
             ["CENIRELOAD_UI_LABEL_SAVED_AT"] = "Saved At",
-            ["CENIRELOAD_UI_MOD_MISMATCH"] = "Warning: Mod list changed since this checkpoint was saved.",
+            ["CENIRELOAD_UI_MOD_MISMATCH"] = "Warning: Mod list changed since this checkpoint was saved. This may change gameplay.",
             ["CENIRELOAD_UI_MOD_OK"] = "Mod profile matches.",
             ["CENIRELOAD_UI_LOCK_PROTECTED"] = "Protected: Locked against auto-save overwrite and deletion.",
             ["CENIRELOAD_UI_ALL_LOCKED_WARN"] = "NO FREE SLOTS ({0}) — All 6 slots are locked! Unlock or delete a slot before continuing.",
@@ -54,12 +54,13 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_CHAT_LOADED"] = "<color=#4de1ff><b>[CENI RELOAD]</b></color> Checkpoint restored from Slot {0} ({1} — Stage {2}).",
             ["CENIRELOAD_UI_NO_SAVES"] = "No checkpoints found for this view.",
             ["CENIRELOAD_UI_MISSING_SURVIVOR_BADGE"] = "Missing Mod",
-            ["CENIRELOAD_UI_MISSING_SURVIVOR_WARN"] = "Survivor '{0}' is not installed in this profile. Reinstall the mod to load this checkpoint.",
+            ["CENIRELOAD_UI_MISSING_SURVIVOR_WARN"] = "Survivor '{0}' is not installed in this profile. Reinstall or enable the mod {1} to unlock this save with this character.",
+            ["CENIRELOAD_UI_MISSING_SURVIVOR_MOD"] = "that adds it",
             ["CENIRELOAD_UI_LABEL_LOOP"] = "Loop",
             ["CENIRELOAD_UI_ITEMS_SHORT"] = "items",
             ["CENIRELOAD_UI_HINT_CLOSE"] = "ESC / B: Close",
             ["CENIRELOAD_UI_HINT_KBM"] = "Click: Inspect  •  Right-Click Card: Lock / Unlock  •  ESC: Close",
-            ["CENIRELOAD_UI_HINT_GAMEPAD"] = "D-Pad: Navigate  •  A: Select / Load  •  {0}Lock / Unlock  •  B: Close"
+            ["CENIRELOAD_UI_HINT_GAMEPAD"] = "D-Pad: Navigate  •  {1}Select / Load  •  {0}Lock / Unlock  •  {2}Close"
         };
 
         private static readonly Dictionary<string, string> PortugueseBr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -96,7 +97,7 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_UI_LABEL_VOID_COINS"] = "Moedas do Vazio",
             ["CENIRELOAD_UI_LABEL_ITEMS"] = "Itens / Aliados",
             ["CENIRELOAD_UI_LABEL_SAVED_AT"] = "Salvo em",
-            ["CENIRELOAD_UI_MOD_MISMATCH"] = "Aviso: A lista de mods mudou desde que este checkpoint foi salvo.",
+            ["CENIRELOAD_UI_MOD_MISMATCH"] = "Aviso: A lista de mods mudou desde que este checkpoint foi salvo. Isso pode alterar o gameplay.",
             ["CENIRELOAD_UI_MOD_OK"] = "Perfil de mods compatível.",
             ["CENIRELOAD_UI_LOCK_PROTECTED"] = "Protegido: Cadeado ativo contra sobrescrita e exclusão.",
             ["CENIRELOAD_UI_ALL_LOCKED_WARN"] = "SEM ESPAÇO ({0}) — Todos os 6 slots estão bloqueados! Desbloqueie ou apague um slot antes de continuar.",
@@ -106,12 +107,13 @@ namespace Jaosnake.CeniReload.Localization
             ["CENIRELOAD_CHAT_LOADED"] = "<color=#4de1ff><b>[CENI RELOAD]</b></color> Checkpoint restaurado do Slot {0} ({1} — Fase {2}).",
             ["CENIRELOAD_UI_NO_SAVES"] = "Nenhum checkpoint encontrado neste filtro.",
             ["CENIRELOAD_UI_MISSING_SURVIVOR_BADGE"] = "Mod Ausente",
-            ["CENIRELOAD_UI_MISSING_SURVIVOR_WARN"] = "O sobrevivente '{0}' não está instalado neste perfil. Reinstale o mod para carregar este checkpoint.",
+            ["CENIRELOAD_UI_MISSING_SURVIVOR_WARN"] = "O sobrevivente '{0}' não está instalado neste perfil. Reinstale ou ative o mod {1} para reabilitar o save com esse personagem.",
+            ["CENIRELOAD_UI_MISSING_SURVIVOR_MOD"] = "que adiciona esse personagem",
             ["CENIRELOAD_UI_LABEL_LOOP"] = "Loop",
             ["CENIRELOAD_UI_ITEMS_SHORT"] = "itens",
             ["CENIRELOAD_UI_HINT_CLOSE"] = "ESC / B: Fechar",
             ["CENIRELOAD_UI_HINT_KBM"] = "Clique: Inspecionar  •  Botão Direito no Card: Trancar / Destrancar  •  ESC: Fechar",
-            ["CENIRELOAD_UI_HINT_GAMEPAD"] = "Direcional: Navegar  •  A: Selecionar / Carregar  •  {0}Trancar / Destrancar  •  B: Fechar"
+            ["CENIRELOAD_UI_HINT_GAMEPAD"] = "Direcional: Navegar  •  {1}Selecionar / Carregar  •  {0}Trancar / Destrancar  •  {2}Fechar"
         };
 
         private static readonly Dictionary<string, Dictionary<string, string>> ExternalOverrides =

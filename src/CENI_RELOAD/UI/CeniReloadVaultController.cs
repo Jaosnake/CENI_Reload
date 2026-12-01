@@ -349,7 +349,8 @@ namespace Jaosnake.CeniReload.UI
             if (IsGamepadActive(activeEs))
             {
                 string lockGlyph = VaultGamepadInput.GetGamepadLockGlyph(activeEs);
-                _footerHintText.text = CeniReloadStrings.Format("CENIRELOAD_UI_HINT_GAMEPAD", lockGlyph);
+                _footerHintText.text = CeniReloadStrings.Format("CENIRELOAD_UI_HINT_GAMEPAD", lockGlyph,
+                    VaultGamepadInput.GetGamepadConfirmGlyph(activeEs), VaultGamepadInput.GetGamepadCancelGlyph(activeEs));
             }
             else
             {

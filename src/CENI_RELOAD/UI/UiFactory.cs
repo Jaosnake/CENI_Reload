@@ -290,6 +290,33 @@ namespace Jaosnake.CeniReload.UI
             }
         }
 
+        // Red X over the portrait of a survivor that is no longer installed.
+        public static void SetMissingMark(Image frame, bool missing)
+        {
+            if (frame == null) return;
+            var mark = frame.transform.Find("MissingMark");
+            if (mark == null)
+            {
+                if (!missing) return;
+                var root = CreateRect("MissingMark", frame.transform);
+                StretchFull(root, 2f, 2f);
+                foreach (float angle in new[] { 45f, -45f })
+                {
+                    var bar = CreateRect("Bar", root);
+                    bar.anchorMin = new Vector2(0f, 0.5f);
+                    bar.anchorMax = new Vector2(1f, 0.5f);
+                    bar.sizeDelta = new Vector2(8f, 3f);
+                    bar.anchoredPosition = Vector2.zero;
+                    bar.localRotation = Quaternion.Euler(0f, 0f, angle);
+                    var image = bar.gameObject.AddComponent<Image>();
+                    image.color = new Color(AccentRed.r, AccentRed.g, AccentRed.b, 0.75f);
+                    image.raycastTarget = false;
+                }
+                mark = root;
+            }
+            mark.gameObject.SetActive(missing);
+        }
+
         public static Texture2D GetLockedPadlockTexture()
         {
             if (_lockedPadlockTexture != null) return _lockedPadlockTexture;

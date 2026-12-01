@@ -74,6 +74,10 @@
       <HintPath>$(RoR2ManagedDir)\UnityEngine.JSONSerializeModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(RoR2ManagedDir)\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>$(RoR2ManagedDir)\UnityEngine.UI.dll</HintPath>
       <Private>false</Private>

@@ -45,6 +45,14 @@ namespace Jaosnake.CeniReload.Hooks
             else if (NetworkServer.active) SnapshotRestore.ClearPending();
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Run), "Start")]
+        private static void OnRunStartPostfix(Run __instance)
+        {
+            if (NetworkServer.active && SnapshotRestore.IsRestoringRun)
+                BazaarState.AfterRunStart(__instance, SnapshotRestore.PendingSnapshot);
+        }
+
         [HarmonyFinalizer]
         [HarmonyPatch(typeof(Run), "Start")]
         private static void OnRunStartFinalizer(Run __instance)
@@ -151,12 +159,13 @@ namespace Jaosnake.CeniReload.Hooks
             if (Run.instance.stageClearCount < 1 && Run.instance.loopClearCount < 1) yield break;
 
             var sceneDef = SceneCatalog.GetSceneDefForCurrentScene();
-            if (sceneDef == null || sceneDef.sceneType != SceneType.Stage) yield break;
+            if (sceneDef == null || (sceneDef.sceneType != SceneType.Stage && !BazaarState.IsBazaar(sceneDef.baseSceneName))) yield break;
 
             var snapshot = SnapshotCapture.CaptureCurrentRun();
             if (snapshot == null) yield break;
 
             var saveResult = VaultRepository.SaveSnapshotWithStatus(snapshot);
+            UI.PortraitCache.GetPortrait(snapshot.survivorBodyName);
             if (CeniReloadPlugin.ShowChatNotifications != null && CeniReloadPlugin.ShowChatNotifications.Value)
             {
                 string stageName = CeniReloadStrings.LocalizeGameToken(snapshot.stageDisplayToken, snapshot.stageSceneName);

@@ -39,6 +39,10 @@ namespace Jaosnake.CeniReload.Model
         public ulong stageRandomState1;
         public int shopPortalCount;
         public string ruleBookBase64;
+        public List<string> ruleChoices = new List<string>();
+        // Bazaar checkpoints only: where its exit leads, and the price scale BiggerBazaar was using.
+        public string nextStageSceneName;
+        public float bazaarPriceCoefficient;
         public ulong teamExperience;
         public bool hasKarma;
         public int karma;
@@ -156,6 +160,25 @@ namespace Jaosnake.CeniReload.Model
             return IsSimulacrum() || HasEvolutionOrDevotion();
         }
 
+        // The saved name token still resolves when a translation pack stays installed.
+        public string GetSurvivorDisplayName(string bodyName) => bodyName == survivorBodyName
+            ? Localization.CeniReloadStrings.LocalizeGameToken(survivorDisplayToken, bodyName)
+            : bodyName;
+
+        // Name of the mod to bring back for a missing survivor. Saves made before the name was
+        // recorded can only list the mods that were present then and are gone now.
+        public string GetMissingSurvivorMod(string bodyName)
+        {
+            var owner = players?.Find(p => p != null && p.bodyName == bodyName && !string.IsNullOrEmpty(p.bodyMod));
+            if (owner != null) return owner.bodyMod;
+            var gone = new List<string>();
+            if (loadedPlugins != null && Chainloader.PluginInfos != null)
+                foreach (var stamp in loadedPlugins)
+                    if (stamp != null && !string.IsNullOrEmpty(stamp.guid) && !Chainloader.PluginInfos.ContainsKey(stamp.guid)) gone.Add(stamp.guid);
+            if (gone.Count == 0) return string.Empty;
+            return string.Join(", ", gone.GetRange(0, Math.Min(3, gone.Count))) + (gone.Count > 3 ? ", …" : "");
+        }
+
         public bool HasMissingSurvivors()
         {
             return !string.IsNullOrEmpty(GetFirstMissingSurvivorName());
@@ -250,6 +273,7 @@ namespace Jaosnake.CeniReload.Model
         public string playerId;
         public string playerName;
         public string bodyName;
+        public string bodyMod;
         public bool hasBodyPosition;
         public Vector3 bodyFootPosition;
         public float bodyYaw;

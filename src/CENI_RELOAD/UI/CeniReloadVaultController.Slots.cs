@@ -546,12 +546,15 @@ namespace Jaosnake.CeniReload.UI
             }
             else
             {
-                Texture portrait = PortraitCache.GetPortrait(snapshot.survivorBodyName);
+                Texture portrait = missingSurvivor
+                    ? PortraitCache.GetGrayPortrait(snapshot.survivorBodyName)
+                    : PortraitCache.GetPortrait(snapshot.survivorBodyName);
                 Color portraitBorder = missingSurvivor
                     ? UiFactory.AccentRed
                     : (isLocked ? UiFactory.AccentAmber : (isSelected ? UiFactory.AccentCyan : new Color(1f, 1f, 1f, 0.22f)));
 
                 portraitFrame = UiFactory.CreatePortraitFrame("Portrait", cardImg.transform, portrait, portraitBorder);
+                UiFactory.SetMissingMark(portraitFrame, missingSurvivor);
                 var portRect = portraitFrame.rectTransform;
                 portRect.anchorMin = new Vector2(0f, 0.5f);
                 portRect.anchorMax = new Vector2(0f, 0.5f);

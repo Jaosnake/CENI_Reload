@@ -42,6 +42,30 @@ namespace Jaosnake.CeniReload.UI
             return "<sprite=\"tmpsprXboxOneGlyphs\" name=\"texXBoxOneGlyphs_7\"> ";
         }
 
+        // Same element IDs as RoR2.Glyphs: bottom / right face buttons (Switch: A is on the right).
+        internal static string GetGamepadConfirmGlyph(MPEventSystem es) =>
+            GetFaceGlyph(es, "Cross", "texPS4GlyphsUnified_0", "texSwitchGlyphsUnified_0", "texXBoxOneGlyphs_0");
+
+        internal static string GetGamepadCancelGlyph(MPEventSystem es) =>
+            GetFaceGlyph(es, "Circle", "texPS4GlyphsUnified_2", "texSwitchGlyphsUnified_1", "texXBoxOneGlyphs_1");
+
+        private static string GetFaceGlyph(MPEventSystem es, string ps5, string ps4, string switchName, string xbox)
+        {
+            if (es == null || es.currentInputSource != MPEventSystem.InputSource.Gamepad)
+                return string.Empty;
+
+            string hw = GetControllerHardwareName(es);
+
+            if (hw.Contains("dualsense") || hw.Contains("ps5"))
+                return $"<sprite=\"tmpsprPS5GlyphsUnified\" name=\"texPS5GlyphsUnified_{ps5}\"> ";
+            if (hw.Contains("dualshock") || hw.Contains("ps4") || hw.Contains("playstation") || hw.Contains("sony"))
+                return $"<sprite=\"tmpsprPS4GlyphsUnified\" name=\"{ps4}\"> ";
+            if (IsSwitchController(hw))
+                return $"<sprite=\"tmpsprSwitchGlyphsUnified\" name=\"{switchName}\"> ";
+
+            return $"<sprite=\"tmpsprXboxOneGlyphs\" name=\"{xbox}\"> ";
+        }
+
         internal static bool IsGamepadLockButtonPressed(MPEventSystem activeEs)
         {
             bool hasRewiredJoystick = false;

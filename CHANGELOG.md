@@ -2,8 +2,30 @@
 
 ## 1.0.4
 
+### Mods and saves
+- **Changing mods never blocks a load.** Install, remove or update mods as you like: you get a warning that the mod list changed since the save and that gameplay may change, and you can load anyway.
+- **The survivor is the only thing that must exist.** If its mod is missing or disabled, the card and the right panel show the survivor's portrait **in black and white under a thin red X**, a **Missing Mod** badge and a message such as *"Survivor 'Ultron' is not installed in this profile. Reinstall or enable the mod UltronSurvivor to unlock this save with this character."* Loading stays blocked until the mod is back. Enable it again and the save works as before. Saves made with this version record which mod adds the survivor; older saves list the mods that are gone.
+- The popup that opens when you try to load now shows that same message with the mod name (before, it only showed the internal body name).
+- CENI keeps a copy of each portrait (in `BepInEx/config/Jaosnake.CENI_RELOAD/Portraits`) the first time it sees the survivor installed, so the picture is still there after the mod is removed. A survivor CENI never saw installed shows the default "?".
+- **A stage from a removed mod no longer blocks the load.** A base game stage of the same step is used instead (always the same one for the same save), with a warning. Saved positions of the player and allies are dropped, since they only fit the original stage.
+- **Match rules are saved by name.** Installing or removing mods used to shift the saved rules and made old saves unreadable ("invalid checkpoint data: match rules"). New checkpoints record each rule by name, so they survive mod changes. In an older save whose rules can no longer be read, the saved difficulty is kept and the other rules follow the lobby, with a warning.
+- Other things that no longer block a load, only warn: a saved artifact or difficulty that no longer exists (the artifact stays off; the lobby difficulty applies) and saved skills/skins that cannot be read (your current choices apply).
+- Still blocked: a missing survivor, a missing game mode, and corrupt or unknown-version data.
+
+### Bazaar
+- CENI now also saves **when you enter the Bazaar Between Time**, with your gold, items and Void Coins. Loading it returns you to the Bazaar with the same gold, and its exit leads to the stage that was coming next. On normal stages gold is still not restored.
+- With **BiggerBazaar** (which carries the previous stage's gold into the Bazaar), prices follow the stage you came from and the purchase limits per chest and per player keep working after loading. Items bought after the checkpoint are not kept, the limits restart with it, spent Lunar Coins are not refunded and the shop offers may change.
+
+### Fixes and polish
 - Fixed loading a checkpoint upgrading your items a second time when you carry a Benthic Bloom. The loaded stage now starts with the same items you had.
 - Moved the lobby Vault button to the lower-left corner, so it no longer covers the menus when playing with a controller.
+- With a controller, the Vault footer now shows the button icons for select/load, lock and close, not just for lock.
+
+### Languages
+- Added the Vault texts in the languages P.E.L.E adds: Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai, built into the DLL. Arabic, Hindi and Thai need P.E.L.E to be displayed correctly. These translations were not reviewed by native speakers.
+
+### Art
+- New icon and cover art.
 
 ## 1.0.3
 
