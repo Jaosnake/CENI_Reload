@@ -6,26 +6,22 @@
 > **C.E.N.I RELOAD** (**C**hrono-**E**nhanced **N**exus of **I**teration) is a completely original stage checkpoint vault for **Risk of Rain 2**, designed and built **100% from scratch** by **Jaosnake** under the **MIT License**.  
 > Zero third-party mod code • Standalone HarmonyX (`Jaosnake.CeniReload`) • Single dependency (`BepInExPack`) • Custom `.cenireload.json` format • Redesigned two-column Card Vault UI.
 
-> 🆕 **Version 1.0.4 is here!**
+> 🆕 **Version 1.0.5 is here!**
 >
 > - 🧩 Changing mods warns instead of blocking the load; only the survivor must exist
 > - 🖼️ A missing survivor keeps its portrait, in black and white under a red X
 > - 🛍️ New checkpoint when you enter the Bazaar, with your gold
-> - 🍀 Loading no longer repeats the Benthic Bloom upgrades
-> - 🎮 The lobby Vault button moved to the lower left
 > - 🔘 Controller icons in the Vault footer
 > - 🌍 Vault texts for the P.E.L.E languages: Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai
 > - 📕 Checkpoints keep Karma and the N'tormat
 > - 🗂️ 6 slots per survivor and 6 for co-op
 > - ✨ Every base game language · 🔎 Filter by any saved survivor · 💰 Stages resume with no gold · ↔️ Clearer Inspector actions
 >
-> 🆕 **A versão 1.0.4 chegou!**
+> 🆕 **A versão 1.0.5 chegou!**
 >
 > - 🧩 Trocar mods gera aviso, sem bloquear a carga; só o sobrevivente precisa existir
 > - 🖼️ Sobrevivente ausente mantém o retrato, em preto e branco sob um X vermelho
 > - 🛍️ Novo checkpoint ao entrar no Bazar, com o ouro
-> - 🍀 Carregar não repete mais as melhorias da Flor Bêntica
-> - 🎮 O botão do Cofre foi para o canto inferior esquerdo
 > - 🔘 Ícones do controle no rodapé do Cofre
 > - 🌍 Textos do Cofre nos idiomas do P.E.L.E: latim, esperanto, ucraniano, árabe, hindi e tailandês
 > - 📕 Os checkpoints guardam o Karma e o N'tormat

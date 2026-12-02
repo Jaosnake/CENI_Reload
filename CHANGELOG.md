@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.4
+## 1.0.5
 
 ### Mods and saves
 - **Changing mods never blocks a load.** Install, remove or update mods as you like: you get a warning that the mod list changed since the save and that gameplay may change, and you can load anyway.
@@ -17,8 +17,6 @@
 - With **BiggerBazaar** (which carries the previous stage's gold into the Bazaar), prices follow the stage you came from and the purchase limits per chest and per player keep working after loading. Items bought after the checkpoint are not kept, the limits restart with it, spent Lunar Coins are not refunded and the shop offers may change.
 
 ### Fixes and polish
-- Fixed loading a checkpoint upgrading your items a second time when you carry a Benthic Bloom. The loaded stage now starts with the same items you had.
-- Moved the lobby Vault button to the lower-left corner, so it no longer covers the menus when playing with a controller.
 - With a controller, the Vault footer now shows the button icons for select/load, lock and close, not just for lock.
 
 ### Languages
@@ -26,6 +24,11 @@
 
 ### Art
 - New icon and cover art.
+
+## 1.0.4
+
+- Fixed loading a checkpoint upgrading your items a second time when you carry a Benthic Bloom. The loaded stage now starts with the same items you had.
+- Moved the lobby Vault button to the lower-left corner, so it no longer covers the menus when playing with a controller.
 
 ## 1.0.3
 
