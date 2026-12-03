@@ -1,9 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.0.7
 
 ### Performance
-- **Smoother Vault while it is open.** The Vault refreshes its right panel every half second, and each refresh used to read and parse up to 13 checkpoint files from disk again, causing hitches of up to 40 ms. It now only rereads a file when its size or date changed: the refresh dropped from about 3 ms to 0.1 ms, with no hitches, in tests with up to 48 saves. Loading, saving and backup recovery still always read the disk. Steam Cloud storage keeps the previous behavior.
+- **The Vault refresh was rewritten: up to 99% faster, and no more hitches.** While the Vault is open, its right panel refreshes every half second. Before, each refresh read and parsed up to 13 checkpoint files from disk again, which took about 3 ms and spiked to 40 ms (more than two whole frames at 60 fps) as it piled up garbage for the game to collect.
+- Now CENI keeps a light summary of each file and only rereads one when its size or date changes. Measured in game with up to 48 saves:
+
+  | While the Vault is open | 1.0.6 | 1.0.7 |
+  |---|---|---|
+  | Typical refresh | ~3 ms | **~0.1 ms (30× faster)** |
+  | Worst hitch | 40 ms | **0.25 ms (99% lower)** |
+  | Garbage collections | yes | **none** |
+
+- Same answers as before, checked case by case (locked slots, damaged saves, missing backups). Loading, saving and backup recovery still always read the disk. Steam Cloud storage keeps the previous behavior.
 
 ## 1.0.6
 

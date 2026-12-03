@@ -6,8 +6,9 @@
 > **C.E.N.I RELOAD** (**C**hrono-**E**nhanced **N**exus of **I**teration) is a completely original stage checkpoint vault for **Risk of Rain 2**, designed and built **100% from scratch** by **Jaosnake** under the **MIT License**.  
 > Zero third-party mod code • Standalone HarmonyX (`Jaosnake.CeniReload`) • Single dependency (`BepInExPack`) • Custom `.cenireload.json` format • Redesigned two-column Card Vault UI.
 
-> 🆕 **Version 1.0.6 is here!**
+> 🆕 **Version 1.0.7 is here!**
 >
+> - ⚡ **Vault refresh rewritten: up to 99% faster.** While the Vault is open, each refresh went from ~3 ms (with 40 ms hitches) to ~0.1 ms, with no hitches at all
 > - 🌍 Six new Vault languages: Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese (these six are added by P.E.L.E)
 > - 🧩 Changing mods warns instead of blocking the load; only the survivor must exist
 > - 🖼️ A missing survivor keeps its portrait, in black and white under a red X
@@ -19,8 +20,9 @@
 > - 🗂️ 6 slots per survivor and 6 for co-op
 > - ✨ Every base game language · 🔎 Filter by any saved survivor · 💰 Stages resume with no gold · ↔️ Clearer Inspector actions
 >
-> 🆕 **A versão 1.0.6 chegou!**
+> 🆕 **A versão 1.0.7 chegou!**
 >
+> - ⚡ **Atualização do Cofre reescrita: até 99% mais rápida.** Com o Cofre aberto, cada atualização caiu de ~3 ms (com engasgos de 40 ms) para ~0,1 ms, sem nenhum engasgo
 > - 🌍 Seis novos idiomas no Cofre: português (Portugal), polonês, tcheco, indonésio, grego e vietnamita (esses seis são adicionados pelo P.E.L.E)
 > - 🧩 Trocar mods gera aviso, sem bloquear a carga; só o sobrevivente precisa existir
 > - 🖼️ Sobrevivente ausente mantém o retrato, em preto e branco sob um X vermelho

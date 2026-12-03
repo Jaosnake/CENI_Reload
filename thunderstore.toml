@@ -4,7 +4,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "Jaosnake"
 name = "CENI_RELOAD"
-versionNumber = "1.0.6"
+versionNumber = "1.0.7"
 description = "100% written-from-scratch stage checkpoint vault for Risk of Rain 2 with 6 slots per survivor, card-based UI, controller navigation, and localization for every base game language plus Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai."
 websiteUrl = "https://github.com/Jaosnake/CENI_Reload"
 containsNsfwContent = false

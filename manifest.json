@@ -1,7 +1,7 @@
 {
   "name": "CENI_RELOAD",
   "description": "🧤 Never lose a good run again! C.E.N.I saves a checkpoint at every stage: 6 slots per survivor, a card-based Vault, controller support and every language of the game and P.E.L.E. Written 100% from scratch. 💾",
-  "version_number": "1.0.6",
+  "version_number": "1.0.7",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2121"
   ],
