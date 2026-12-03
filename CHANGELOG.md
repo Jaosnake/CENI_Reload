@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.6
+
+### Saves
+- **Every playable scene now saves, including map mods.** Scenes the game marks as intermissions were skipped, so the last checkpoint stayed on the stage before: the Alloyed Collective stages (Solutional Haunt, Computational Exchange, Solus Web), Void Fields, Gilded Coast, the DLC4 hidden realms (such as the one the N'tormat's Reincarnation leads to) and hidden realms added by map mods. They now get a checkpoint like the Bazaar, and the next stage is saved with it so a reload leads to the right place.
+- The log now says when and why a stage is not saved.
+
+### Languages
+- Added the Vault texts in six more languages that P.E.L.E adds: Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese, built into the DLL. These translations were not reviewed by native speakers.
+
 ## 1.0.5
 
 ### Mods and saves

@@ -6,22 +6,26 @@
 > **C.E.N.I RELOAD** (**C**hrono-**E**nhanced **N**exus of **I**teration) is a completely original stage checkpoint vault for **Risk of Rain 2**, designed and built **100% from scratch** by **Jaosnake** under the **MIT License**.  
 > Zero third-party mod code • Standalone HarmonyX (`Jaosnake.CeniReload`) • Single dependency (`BepInExPack`) • Custom `.cenireload.json` format • Redesigned two-column Card Vault UI.
 
-> 🆕 **Version 1.0.5 is here!**
+> 🆕 **Version 1.0.6 is here!**
 >
+> - 🌍 Six new Vault languages: Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese (these six are added by P.E.L.E)
 > - 🧩 Changing mods warns instead of blocking the load; only the survivor must exist
 > - 🖼️ A missing survivor keeps its portrait, in black and white under a red X
 > - 🛍️ New checkpoint when you enter the Bazaar, with your gold
+> - 🗺️ Every playable scene saves: Alloyed Collective stages, Void Fields, Gilded Coast, DLC4 hidden realms and map mods
 > - 🔘 Controller icons in the Vault footer
 > - 🌍 Vault texts for the P.E.L.E languages: Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai
 > - 📕 Checkpoints keep Karma and the N'tormat
 > - 🗂️ 6 slots per survivor and 6 for co-op
 > - ✨ Every base game language · 🔎 Filter by any saved survivor · 💰 Stages resume with no gold · ↔️ Clearer Inspector actions
 >
-> 🆕 **A versão 1.0.5 chegou!**
+> 🆕 **A versão 1.0.6 chegou!**
 >
+> - 🌍 Seis novos idiomas no Cofre: português (Portugal), polonês, tcheco, indonésio, grego e vietnamita (esses seis são adicionados pelo P.E.L.E)
 > - 🧩 Trocar mods gera aviso, sem bloquear a carga; só o sobrevivente precisa existir
 > - 🖼️ Sobrevivente ausente mantém o retrato, em preto e branco sob um X vermelho
 > - 🛍️ Novo checkpoint ao entrar no Bazar, com o ouro
+> - 🗺️ Toda cena jogável salva: fases do Alloyed Collective, Void Fields, Gilded Coast, reinos secretos da DLC4 e mods de mapa
 > - 🔘 Ícones do controle no rodapé do Cofre
 > - 🌍 Textos do Cofre nos idiomas do P.E.L.E: latim, esperanto, ucraniano, árabe, hindi e tailandês
 > - 📕 Os checkpoints guardam o Karma e o N'tormat
@@ -60,6 +64,7 @@ Nothing to press. When each new stage becomes playable, CENI saves a checkpoint 
 
 - 🚫 **Stage 1 is never saved**, so you can test survivors, mods and artifacts freely.
 - 🛍️ It also saves **when you enter the Bazaar**, with your gold.
+- 🗺️ **Every playable scene** is saved, including the Alloyed Collective stages, Void Fields, Gilded Coast, the DLC4 hidden realms and stages or hidden realms from **map mods**.
 - ⚙️ Every checkpoint is a small `.cenireload.json` file in your config folder. Nothing is changed in your game files.
 
 #### 2️⃣ 🗂️ Your checkpoints wait in the Vault
@@ -104,7 +109,7 @@ A summary appears in the chat, and **LAST RESTORATION REPORT** in the Vault list
 
 #### 🌍 In your language
 
-The Vault follows the game language: **all 12 base game languages**, plus **Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai** (built into the DLL; the last three are displayed through **P.E.L.E**).
+The Vault follows the game language: **all 12 base game languages**, plus **Latin, Esperanto, Ukrainian, Arabic, Hindi, Thai, Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese** (built into the DLL; all of them are displayed through **P.E.L.E**).
 
 ![Thai, one of the languages P.E.L.E adds](https://raw.githubusercontent.com/Jaosnake/CENI_Reload/main/docs/screenshots/vault-thai-pele.jpg)
 *Thai, one of the languages P.E.L.E adds*
@@ -137,7 +142,7 @@ Just like Rogério Ceni saved São Paulo on the pitch, **C.E.N.I RELOAD** saves 
 | 🧩 **Mods Can Change Freely** | Installing, removing or updating mods **never blocks a load**: you get a warning that the mod list changed and gameplay may change. The only thing that must exist is the **survivor**. If its mod is missing, the card shows the survivor's **portrait in black and white under a red X**, a **Missing Mod** badge and a message naming the mod to reinstall or enable; enable it again and the save is back to normal. A stage from a removed mod is replaced by a base game stage of the same step. See *When your mods change* below. |
 | 🛍️ **Bazaar Checkpoint** | Entering the Bazaar Between Time saves a checkpoint with your **gold**, items and Void Coins. Loading it puts you back in the Bazaar with the same gold; with **BiggerBazaar**, prices and purchase limits keep working. |
 | 🎮 **Mouse, Keyboard & Controller** | Full standard UI navigation with **auto-scrolling slot cards**, quick lobby shortcut (`Y` on Xbox / `Triangle` on PlayStation) with controller-aware glyphs, and instant close via `ESC` or `B` / `Circle`. |
-| 🌐 **Every Base Game Language + P.E.L.E Languages** | English, German, Spanish (Latin America and Spain), French, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Turkish and Simplified Chinese, plus Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai (built into the DLL; the last three need P.E.L.E to be displayed), following the game language automatically (`CENIRELOAD_*` keys), with optional external JSON overrides in `BepInEx/plugins/CENI_RELOAD/Language/<lang>/ceni_reload.json`. |
+| 🌐 **Every Base Game Language + P.E.L.E Languages** | English, German, Spanish (Latin America and Spain), French, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Turkish and Simplified Chinese, plus Latin, Esperanto, Ukrainian, Arabic, Hindi, Thai, Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese (built into the DLL; they need P.E.L.E to be displayed), following the game language automatically (`CENIRELOAD_*` keys), with optional external JSON overrides in `BepInEx/plugins/CENI_RELOAD/Language/<lang>/ceni_reload.json`. |
 
 ### 📦 Installation
 
@@ -224,6 +229,7 @@ Não há nada para apertar. Quando cada fase nova fica jogável, o CENI grava um
 
 - 🚫 **A Fase 1 nunca é salva**, para você testar personagens, mods e artefatos à vontade.
 - 🛍️ Ele também salva **ao entrar no Bazar**, com o seu ouro.
+- 🗺️ **Toda cena jogável** é salva, inclusive as fases do Alloyed Collective, Void Fields, Gilded Coast, os reinos secretos da DLC4 e fases ou reinos ocultos de **mods de mapa**.
 - ⚙️ Cada checkpoint é um pequeno arquivo `.cenireload.json` na sua pasta de configuração. Nada nos arquivos do jogo é alterado.
 
 #### 2️⃣ 🗂️ Os checkpoints esperam no Cofre
@@ -268,7 +274,7 @@ Um resumo aparece no chat, e o **ÚLTIMO RELATÓRIO DE RESTAURAÇÃO** do Cofre 
 
 #### 🌍 No seu idioma
 
-O Cofre segue o idioma do jogo: **os 12 idiomas do jogo base**, mais **latim, esperanto, ucraniano, árabe, hindi e tailandês** (embutidos na DLL; os três últimos aparecem pelo **P.E.L.E**).
+O Cofre segue o idioma do jogo: **os 12 idiomas do jogo base**, mais **latim, esperanto, ucraniano, árabe, hindi, tailandês, português (Portugal), polonês, tcheco, indonésio, grego e vietnamita** (embutidos na DLL; todos aparecem pelo **P.E.L.E**).
 
 ![Tailandês, um dos idiomas que o P.E.L.E adiciona](https://raw.githubusercontent.com/Jaosnake/CENI_Reload/main/docs/screenshots/vault-thai-pele.jpg)
 *Tailandês, um dos idiomas que o P.E.L.E adiciona*
@@ -301,7 +307,7 @@ Assim como o Rogério Ceni salvava o São Paulo em campo, o **C.E.N.I RELOAD** s
 | 🧩 **Mods Podem Mudar à Vontade** | Instalar, remover ou atualizar mods **nunca bloqueia o carregamento**: aparece um aviso de que a lista de mods mudou e o gameplay pode mudar. O único item que precisa existir é o **sobrevivente**. Se o mod dele sumiu, o cartão mostra o **retrato em preto e branco com um X vermelho**, a etiqueta **Mod Ausente** e uma mensagem com o nome do mod a reinstalar ou ativar; ative de novo e o save volta ao normal. Uma fase de um mod removido é trocada por uma fase do jogo base da mesma etapa. Veja *Quando seus mods mudam* abaixo. |
 | 🛍️ **Checkpoint do Bazar** | Entrar no Bazar Atemporal salva um checkpoint com o seu **ouro**, os itens e as moedas do Vazio. Carregar leva você de volta ao Bazar com o mesmo ouro; com o **BiggerBazaar**, preços e limites de compra continuam funcionando. |
 | 🎮 **Mouse, Teclado e Controle** | Navegação padrão completa com **auto-scroll na lista de cards**, atalho rápido no lobby (`Y` no Xbox / `Triângulo` no PlayStation) com ícone dinâmico do controle e fechamento rápido com `ESC` ou `B` / `Círculo`. |
-| 🌐 **Todos os Idiomas do Jogo + Idiomas do P.E.L.E** | Inglês, alemão, espanhol (América Latina e Espanha), francês, italiano, japonês, coreano, português (Brasil), russo, turco e chinês simplificado, mais latim, esperanto, ucraniano, árabe, hindi e tailandês (embutidos na DLL; os três últimos precisam do P.E.L.E para aparecer), seguindo automaticamente o idioma do jogo (chaves `CENIRELOAD_*`), com suporte opcional a JSON externo em `BepInEx/plugins/CENI_RELOAD/Language/<idioma>/ceni_reload.json`. |
+| 🌐 **Todos os Idiomas do Jogo + Idiomas do P.E.L.E** | Inglês, alemão, espanhol (América Latina e Espanha), francês, italiano, japonês, coreano, português (Brasil), russo, turco e chinês simplificado, mais latim, esperanto, ucraniano, árabe, hindi, tailandês, português (Portugal), polonês, tcheco, indonésio, grego e vietnamita (embutidos na DLL; precisam do P.E.L.E para aparecer), seguindo automaticamente o idioma do jogo (chaves `CENIRELOAD_*`), com suporte opcional a JSON externo em `BepInEx/plugins/CENI_RELOAD/Language/<idioma>/ceni_reload.json`. |
 
 ### 📦 Instalação
 

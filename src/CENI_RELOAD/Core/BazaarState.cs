@@ -7,8 +7,9 @@ using RoR2;
 
 namespace Jaosnake.CeniReload.Core
 {
-    // The Bazaar is the only intermission that gets a checkpoint: gold can be spent there (BiggerBazaar
-    // carries the previous stage's gold into it), so unlike a stage the saved gold has to come back.
+    // Intermissions get a checkpoint with the stage that follows them (see SaveableScenes).
+    // Gold can be spent in the Bazaar (BiggerBazaar carries the previous stage's gold into it), so unlike a stage
+    // the saved gold has to come back there.
     internal static class BazaarState
     {
         private const string SceneName = "bazaar";
@@ -20,8 +21,9 @@ namespace Jaosnake.CeniReload.Core
 
         public static void Capture(Run run, CheckpointSnapshot snapshot)
         {
-            if (!IsBazaar(snapshot)) return;
+            if (snapshot == null || !SaveableScenes.IsSavedIntermission(snapshot.stageSceneName)) return;
             snapshot.nextStageSceneName = run.nextStageScene != null ? run.nextStageScene.cachedName : string.Empty;
+            if (!IsBazaar(snapshot)) return;
             WithBiggerBazaar(shop => snapshot.bazaarPriceCoefficient =
                 (float)shop.GetType().GetProperty("CurrentDifficultyCoefficient", Members).GetValue(shop));
         }
@@ -29,12 +31,13 @@ namespace Jaosnake.CeniReload.Core
         // Runs after Run.Start asked for the Bazaar scene and before that scene loads.
         public static void AfterRunStart(Run run, CheckpointSnapshot snapshot)
         {
-            if (run == null || !IsBazaar(snapshot)) return;
+            if (run == null || snapshot == null || !SaveableScenes.IsSavedIntermission(snapshot.stageSceneName)) return;
 
-            // Without this the Bazaar's exit would lead back to the Bazaar.
+            // Without this the exit of a reloaded intermission would lead back to the same scene.
             var next = SnapshotRestore.ResolveStageScene(snapshot.nextStageSceneName, snapshot);
             if (next != null) run.nextStageScene = next;
-            else CeniReloadPlugin.Log?.LogError($"No stage found to follow the Bazaar (saved: '{snapshot.nextStageSceneName}').");
+            else CeniReloadPlugin.Log?.LogError($"No stage found to follow '{snapshot.stageSceneName}' (saved: '{snapshot.nextStageSceneName}').");
+            if (!IsBazaar(snapshot)) return;
 
             // BiggerBazaar prices come from the stage before the Bazaar, which a reload never plays.
             WithBiggerBazaar(shop =>

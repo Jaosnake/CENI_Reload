@@ -159,10 +159,18 @@ namespace Jaosnake.CeniReload.Hooks
             if (Run.instance.stageClearCount < 1 && Run.instance.loopClearCount < 1) yield break;
 
             var sceneDef = SceneCatalog.GetSceneDefForCurrentScene();
-            if (sceneDef == null || (sceneDef.sceneType != SceneType.Stage && !BazaarState.IsBazaar(sceneDef.baseSceneName))) yield break;
+            if (!SaveableScenes.IsSaveable(sceneDef))
+            {
+                CeniReloadPlugin.Log?.LogInfo($"Auto-save skipped: scene '{sceneDef?.baseSceneName ?? "(none)"}' is not a saved stage (type {sceneDef?.sceneType.ToString() ?? "null"}).");
+                yield break;
+            }
 
             var snapshot = SnapshotCapture.CaptureCurrentRun();
-            if (snapshot == null) yield break;
+            if (snapshot == null)
+            {
+                CeniReloadPlugin.Log?.LogWarning($"Auto-save skipped: could not capture the run on '{sceneDef.baseSceneName}'.");
+                yield break;
+            }
 
             var saveResult = VaultRepository.SaveSnapshotWithStatus(snapshot);
             UI.PortraitCache.GetPortrait(snapshot.survivorBodyName);

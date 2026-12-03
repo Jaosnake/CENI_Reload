@@ -48,7 +48,7 @@ namespace Jaosnake.CeniReload.Core
             if (run == null || stage == null) return null;
 
             var sceneDef = SceneCatalog.GetSceneDefForCurrentScene();
-            if (sceneDef == null || (sceneDef.sceneType != SceneType.Stage && !BazaarState.IsBazaar(sceneDef.baseSceneName))) return null;
+            if (!SaveableScenes.IsSaveable(sceneDef)) return null;
 
             var snapshot = new CheckpointSnapshot
             {
