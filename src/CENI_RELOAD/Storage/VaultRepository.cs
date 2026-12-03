@@ -28,6 +28,49 @@ namespace Jaosnake.CeniReload.Storage
         private const string FileExtension = ".cenireload.json";
         private static bool _loggedCloudFallback;
 
+        // Light per-file summary for checks the open Vault repeats every 0.5 s (backup button, all-locked banner).
+        // Keyed by path and invalidated by size + last write time, so an unchanged file is never read or parsed again;
+        // full loads (LoadSlot/LoadBackup) still always read the disk.
+        private sealed class SlotSummary
+        {
+            public long Length;
+            public DateTime WriteUtc;
+            public bool Readable;
+            public bool IsLocked;
+        }
+        private static readonly Dictionary<string, SlotSummary> _summaries = new Dictionary<string, SlotSummary>(StringComparer.OrdinalIgnoreCase);
+
+        private static SlotSummary GetLocalSummary(string profileKey, string bucketKey, int slotIndex, bool backup)
+        {
+            string path = GetLocalSlotFilePath(profileKey, bucketKey, slotIndex) + (backup ? ".bak" : "");
+            var info = new FileInfo(path);
+            if (!info.Exists) { _summaries.Remove(path); return null; }
+            if (_summaries.TryGetValue(path, out var cached) && cached.Length == info.Length && cached.WriteUtc == info.LastWriteTimeUtc)
+                return cached;
+            var summary = new SlotSummary { Length = info.Length, WriteUtc = info.LastWriteTimeUtc };
+            try
+            {
+                var snapshot = ParseSlot(File.ReadAllText(path, new UTF8Encoding(false, true)), profileKey, bucketKey, slotIndex, backup);
+                summary.Readable = snapshot != null;
+                summary.IsLocked = snapshot != null && snapshot.isLocked;
+            }
+            catch (Exception ex)
+            {
+                CeniReloadPlugin.Log?.LogWarning($"Unreadable {(backup ? "backup" : "checkpoint")} for {bucketKey} Slot {slotIndex}: {ex.Message}");
+            }
+            _summaries[path] = summary;
+            return summary;
+        }
+
+        /// <summary>Same answer as <c>LoadBackup(...) != null</c>, without re-reading an unchanged file.</summary>
+        public static bool HasReadableBackup(string profileKey, string bucketKey, int slotIndex)
+        {
+            if (slotIndex < 1 || slotIndex > MaxSlotsPerSurvivor || string.IsNullOrEmpty(bucketKey)) return false;
+            if (IsUsingCloudStorage()) return LoadBackup(profileKey, bucketKey, slotIndex) != null;
+            var summary = GetLocalSummary(profileKey, bucketKey, slotIndex, true);
+            return summary != null && summary.Readable;
+        }
+
         private static string LocalVaultRoot => IOPath.Combine(Paths.ConfigPath, "Jaosnake.CENI_RELOAD", "Vault");
 
         public static bool IsUsingCloudStorage()
@@ -200,6 +243,17 @@ namespace Jaosnake.CeniReload.Storage
         public static bool AreAllSlotsLocked(string profileKey, string bucketKey)
         {
             if (string.IsNullOrEmpty(bucketKey)) return false;
+            if (!IsUsingCloudStorage())
+            {
+                // Same rule as LoadSlot: the readable primary file counts, else the readable backup, else the slot is empty.
+                for (int i = 1; i <= MaxSlotsPerSurvivor; i++)
+                {
+                    var primary = GetLocalSummary(profileKey, bucketKey, i, false);
+                    var effective = primary != null && primary.Readable ? primary : GetLocalSummary(profileKey, bucketKey, i, true);
+                    if (effective == null || !effective.Readable || !effective.IsLocked) return false;
+                }
+                return true;
+            }
             var slots = GetSurvivorSlots(profileKey, bucketKey);
             for (int i = 0; i < MaxSlotsPerSurvivor; i++)
             {

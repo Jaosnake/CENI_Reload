@@ -165,7 +165,7 @@ namespace Jaosnake.CeniReload.UI
             }
             _subtitleText.text = CeniReloadStrings.Get(SnapshotRestore.IsPrepared(s) ? "CENIRELOAD_LOBBY_READY" : "CENIRELOAD_UI_SUBTITLE");
             _subtitleText.enableAutoSizing = true; _subtitleText.fontSizeMin = 9f; _subtitleText.fontSizeMax = 14f;
-            _backupButton.interactable = VaultRepository.LoadBackup(VaultRepository.GetCurrentProfileKey(), s.GetStorageBucket(), s.slotIndex) != null;
+            _backupButton.interactable = VaultRepository.HasReadableBackup(VaultRepository.GetCurrentProfileKey(), s.GetStorageBucket(), s.slotIndex);
 
             _deleteButtonLabel.text = isLocked
                 ? CeniReloadStrings.Get("CENIRELOAD_UI_BTN_LOCKED")

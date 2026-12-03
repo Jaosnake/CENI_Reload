@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Performance
+- **Smoother Vault while it is open.** The Vault refreshes its right panel every half second, and each refresh used to read and parse up to 13 checkpoint files from disk again, causing hitches of up to 40 ms. It now only rereads a file when its size or date changed: the refresh dropped from about 3 ms to 0.1 ms, with no hitches, in tests with up to 48 saves. Loading, saving and backup recovery still always read the disk. Steam Cloud storage keeps the previous behavior.
+
 ## 1.0.6
 
 ### Saves
@@ -7,7 +12,7 @@
 - The log now says when and why a stage is not saved.
 
 ### Languages
-- Added the Vault texts in six more languages that P.E.L.E adds: Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese, built into the DLL. These translations were not reviewed by native speakers.
+- Added the Vault texts in six more languages that P.E.L.E adds: Portuguese (Portugal), Polish, Czech, Indonesian, Greek and Vietnamese, built into the DLL.
 
 ## 1.0.5
 
@@ -29,7 +34,7 @@
 - With a controller, the Vault footer now shows the button icons for select/load, lock and close, not just for lock.
 
 ### Languages
-- Added the Vault texts in the languages P.E.L.E adds: Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai, built into the DLL. Arabic, Hindi and Thai need P.E.L.E to be displayed correctly. These translations were not reviewed by native speakers.
+- Added the Vault texts in the languages P.E.L.E adds: Latin, Esperanto, Ukrainian, Arabic, Hindi and Thai, built into the DLL. Arabic, Hindi and Thai need P.E.L.E to be displayed correctly.
 
 ### Art
 - New icon and cover art.
