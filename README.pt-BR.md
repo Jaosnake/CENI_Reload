@@ -203,8 +203,7 @@ Assim como o Rogério Ceni salvava o São Paulo em campo, o **C.E.N.I RELOAD** s
 - 💻 **Repositório Oficial**: [https://github.com/Jaosnake/CENI_Reload](https://github.com/Jaosnake/CENI_Reload)
 - ⚖️ **Licença**: **Licença MIT** — Copyright (c) 2026 **Jaosnake**. Consulte [LICENSE](https://github.com/Jaosnake/CENI_Reload/blob/main/LICENSE).
 
-<p align="center"><strong>💡 IDEIAS NÃO TÊM COPYRIGHT 💡</strong></p>
-
 ## 🐍 Mais mods do Jaosnake
 
 Gostou deste mod? [Veja meus outros mods na Thunderstore](https://thunderstore.io/c/riskofrain2/?section=01a18fb6-adbb-bfd0-ec3e-c83e3a3e9137&search=Jaosnake).
+<p align="center"><strong>💡 IDEIAS NÃO TÊM COPYRIGHT 💡</strong></p>
