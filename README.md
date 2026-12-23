@@ -203,8 +203,7 @@ Just like Rogério Ceni saved São Paulo on the pitch, **C.E.N.I RELOAD** saves 
 - 💻 **Official Repository**: [https://github.com/Jaosnake/CENI_Reload](https://github.com/Jaosnake/CENI_Reload)
 - ⚖️ **License**: **MIT License** — Copyright (c) 2026 **Jaosnake**. See [LICENSE](https://github.com/Jaosnake/CENI_Reload/blob/main/LICENSE).
 
-<p align="center"><strong>💡 IDEAS HAVE NO COPYRIGHT 💡</strong></p>
-
 ## 🐍 More mods by Jaosnake
 
 Enjoyed this mod? [See my other mods on Thunderstore](https://thunderstore.io/c/riskofrain2/?section=01a18fb6-adbb-bfd0-ec3e-c83e3a3e9137&search=Jaosnake).
+<p align="center"><strong>💡 IDEAS HAVE NO COPYRIGHT 💡</strong></p>
